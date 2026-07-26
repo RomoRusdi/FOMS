@@ -24,12 +24,23 @@ export const metadata: Metadata = {
   title: "FOMS · PT Kecap",
   description:
     "Financial Operation Management System — kwitansi, laporan operasional, dan dashboard keuangan.",
+  applicationName: "FOMS",
+  appleWebApp: {
+    capable: true,
+    title: "FOMS",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: "/icons/icon-192.png",
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  themeColor: "#14294a",
 };
 
 export default function RootLayout({
