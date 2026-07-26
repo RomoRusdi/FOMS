@@ -83,6 +83,7 @@ export const MOCK_RECEIPTS: Receipt[] = RAW_RECEIPTS.map(
     bank_name: "",
     bank_account_name: "",
     bank_account_number: "",
+    signer_name: "",
     pdf_url: null,
     created_at: `${date}T09:00:00Z`,
   }),

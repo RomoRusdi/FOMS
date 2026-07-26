@@ -44,6 +44,7 @@ function mapRow(row: any): Receipt {
     bank_name: row.bank_name ?? "",
     bank_account_name: row.bank_account_name ?? "",
     bank_account_number: row.bank_account_number ?? "",
+    signer_name: row.signer_name ?? "",
     pdf_url: row.pdf_url ?? null,
     created_at: row.created_at ?? row.payment_date,
   };

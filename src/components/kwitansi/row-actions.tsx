@@ -41,6 +41,7 @@ function toPaperData(r: Receipt): KwitansiPaperData {
     bankName: r.bank_name,
     bankAccountName: r.bank_account_name,
     bankAccountNumber: r.bank_account_number,
+    signerName: r.signer_name,
   };
 }
 

@@ -46,6 +46,7 @@ export async function createReceipt(input: ReceiptInput): Promise<CreateResult> 
     bank_name: data.bankName,
     bank_account_name: data.bankAccountName,
     bank_account_number: data.bankAccountNumber,
+    signer_name: data.signerName,
   });
 
   if (error) return { ok: false, error: error.message };

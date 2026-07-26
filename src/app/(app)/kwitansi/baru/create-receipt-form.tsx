@@ -81,6 +81,7 @@ export function CreateReceiptForm({
   const [bankAccountNumber, setBankAccountNumber] = useState(
     settings.bankAccountNumber,
   );
+  const [signerName, setSignerName] = useState(settings.signerName);
 
   useEffect(() => {
     preloadPdf();
@@ -102,6 +103,7 @@ export function CreateReceiptForm({
       bankName,
       bankAccountName,
       bankAccountNumber,
+      signerName,
     };
     const parsed = receiptSchema.safeParse(input);
     if (!parsed.success) {
@@ -148,6 +150,7 @@ export function CreateReceiptForm({
           bankName,
           bankAccountName,
           bankAccountNumber,
+          signerName,
         },
         settings,
       );
@@ -317,7 +320,7 @@ export function CreateReceiptForm({
           <div className="flex flex-col gap-4 rounded-[14px] border border-line bg-surface px-[22px] py-5">
             <div>
               <div className="text-[15px] font-bold text-ink">
-                Rekening Pembayaran
+                Rekening &amp; Penandatangan
               </div>
               <div className="text-[12px] text-meta">
                 Tampil di footer kwitansi. Prefill dari Pengaturan — bisa diubah
@@ -350,6 +353,14 @@ export function CreateReceiptForm({
                 />
               </Field>
             </div>
+            <Field label="Nama Penandatangan">
+              <input
+                value={signerName}
+                onChange={(e) => setSignerName(e.target.value)}
+                placeholder="Nama penandatangan"
+                className={inputCls}
+              />
+            </Field>
           </div>
         </div>
 
@@ -389,6 +400,7 @@ export function CreateReceiptForm({
               bankName,
               bankAccountName,
               bankAccountNumber,
+              signerName,
             }}
           />
         </div>

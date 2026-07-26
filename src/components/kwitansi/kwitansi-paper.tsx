@@ -10,10 +10,11 @@ export interface KwitansiPaperData {
   amountWords: string;
   description: string;
   vesselName?: string | null;
-  // Per-kwitansi payment account (empty → falls back to Settings default).
+  // Per-kwitansi payment account + signer (empty → falls back to Settings default).
   bankName?: string;
   bankAccountName?: string;
   bankAccountNumber?: string;
+  signerName?: string;
 }
 
 const EMPTY = "—";
@@ -58,6 +59,7 @@ export function KwitansiPaper({
   const bankName = data.bankName || settings.bankName;
   const bankAccountName = data.bankAccountName || settings.bankAccountName;
   const bankAccountNumber = data.bankAccountNumber || settings.bankAccountNumber;
+  const signerName = data.signerName || settings.signerName;
 
   return (
     <div
@@ -116,9 +118,7 @@ export function KwitansiPaper({
           <InfoRow label="No. Rekening" value={bankAccountNumber} />
         </div>
         <div className="flex-none pt-8 text-center">
-          <div className="text-[14px] font-bold">
-            {settings.signerName || EMPTY}
-          </div>
+          <div className="text-[14px] font-bold">{signerName || EMPTY}</div>
         </div>
       </div>
     </div>

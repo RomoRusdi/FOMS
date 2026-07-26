@@ -94,6 +94,7 @@ function KwitansiDocument({
   const bankName = data.bankName || settings.bankName;
   const bankAccountName = data.bankAccountName || settings.bankAccountName;
   const bankAccountNumber = data.bankAccountNumber || settings.bankAccountNumber;
+  const signerName = data.signerName || settings.signerName;
 
   return (
     <Document title={`Kwitansi ${data.number}`} creator="FOMS">
@@ -141,7 +142,7 @@ function KwitansiDocument({
             <InfoLine label="Atas Nama" value={bankAccountName} />
             <InfoLine label="No. Rekening" value={bankAccountNumber} />
           </View>
-          <Text style={styles.signer}>{settings.signerName || "—"}</Text>
+          <Text style={styles.signer}>{signerName || "—"}</Text>
         </View>
       </Page>
     </Document>
