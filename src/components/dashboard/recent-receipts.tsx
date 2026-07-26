@@ -1,72 +1,65 @@
 import Link from "next/link";
 import { StatusBadge } from "@/components/status-badge";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatDateShort } from "@/lib/format";
 import type { Receipt } from "@/lib/types";
 
-const COLS = "grid grid-cols-[84px_1.4fr_1fr_90px] items-center gap-x-4";
+const COLS = "grid grid-cols-[82px_1fr_auto_76px] items-center gap-3";
 
 export function RecentReceipts({ receipts }: { receipts: Receipt[] }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-divider px-[18px] py-[13px]">
-        <div className="text-sm font-bold text-ink">Kwitansi Terbaru</div>
+    <div>
+      <div className="mb-3 flex items-baseline justify-between">
+        <h2 className="text-[17px] font-extrabold tracking-[-0.02em] text-ink">
+          Kwitansi Terbaru
+        </h2>
         <Link
           href="/kwitansi"
-          className="text-xs font-semibold text-brand hover:text-brand-strong"
+          className="text-[11px] font-bold tracking-[0.12em] text-brand"
         >
-          Lihat semua →
+          LIHAT SEMUA →
         </Link>
       </div>
 
-      {/* Desktop table */}
+      {/* Desktop grid */}
       <div className="hidden md:block">
-        <div
-          className={`${COLS} bg-surface-2 px-[18px] py-[10px] text-[11.5px] font-bold uppercase tracking-[0.03em] text-meta`}
-        >
-          <div>Nomor</div>
-          <div>Perusahaan</div>
-          <div className="text-right">Nominal</div>
-          <div className="text-right">Status</div>
-        </div>
         {receipts.map((r) => (
-          <div
-            key={r.id}
-            className={`${COLS} border-t border-page px-[18px] py-[11px] text-[13px] transition-colors hover:bg-surface-2`}
-          >
-            <div className="font-semibold tabnum text-navy">
+          <div key={r.id} className={`${COLS} border-t border-rule py-2.5`}>
+            <div className="text-[12.5px] font-extrabold tabnum text-ink">
               {r.receipt_number}
             </div>
-            <div className="truncate text-body">{r.company_name}</div>
-            <div className="text-right font-bold tabnum text-ink">
+            <div className="truncate text-[13px] text-body">
+              {r.company_name}
+            </div>
+            <div className="text-[13px] font-extrabold tabnum text-ink">
               {formatRupiah(r.payment_amount)}
             </div>
-            <div className="flex justify-end">
+            <div className="text-right">
               <StatusBadge status={r.status} />
             </div>
           </div>
         ))}
       </div>
 
-      {/* Mobile cards */}
+      {/* Mobile list */}
       <div className="md:hidden">
         {receipts.map((r) => (
           <div
             key={r.id}
-            className="flex flex-col gap-1.5 border-t border-page px-4 py-3 first:border-t-0"
+            className="flex items-center justify-between gap-3 border-t border-rule py-3"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-bold tabnum text-navy">
-                {r.receipt_number}
-              </span>
-              <StatusBadge status={r.status} />
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-[13px] text-body">
+            <div className="min-w-0">
+              <div className="truncate text-[14px] font-bold text-ink">
                 {r.company_name}
-              </span>
-              <span className="flex-none text-[13px] font-bold tabnum text-ink">
+              </div>
+              <div className="mt-0.5 text-[10.5px] font-bold tracking-[0.08em] text-meta">
+                {r.receipt_number} · {formatDateShort(r.payment_date)}
+              </div>
+            </div>
+            <div className="flex-none text-right">
+              <div className="text-[14.5px] font-extrabold tabnum text-ink">
                 {formatRupiah(r.payment_amount)}
-              </span>
+              </div>
+              <StatusBadge status={r.status} className="mt-0.5 block" />
             </div>
           </div>
         ))}

@@ -1,71 +1,72 @@
 import { Suspense } from "react";
-import { BrandMark } from "@/components/brand-mark";
 import { LoginForm } from "@/components/auth/login-form";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata = { title: "Masuk · FOMS" };
 
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div>
+      <div className="text-[22px] font-extrabold tabnum leading-none">{value}</div>
+      <div className="mt-1 text-[9.5px] font-bold tracking-[0.14em] text-[#a89c88]">
+        {label}
+      </div>
+    </div>
+  );
+}
+
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen bg-page">
-      {/* Brand panel */}
-      <div className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-navy p-12 text-white lg:flex">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-90"
-          style={{
-            background:
-              "radial-gradient(1200px 500px at -10% -10%, rgba(43,91,215,.55), transparent 60%)",
-          }}
-        />
-        <div className="relative flex items-center gap-3">
-          <BrandMark size={44} radius={12} />
-          <div>
-            <div className="text-lg font-extrabold leading-tight">
-              PT Kecap FOMS
+    <div className="flex min-h-dvh bg-paper">
+      {/* Editorial ink panel */}
+      <div className="relative hidden w-[46%] flex-col justify-between bg-ink p-12 text-on-ink lg:flex">
+        <div>
+          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#a89c88]">
+            PT KECAP · FINANCIAL OPERATION
+          </div>
+          <div className="mt-3 flex items-center gap-3">
+            <div className="flex size-11 items-center justify-center bg-paper text-[22px] font-extrabold text-ink">
+              K
             </div>
-            <div className="text-[12px] text-[#a9b8d4]">Finance Operations</div>
+            <span className="text-[17px] font-extrabold tracking-[-0.02em]">
+              FOMS
+            </span>
           </div>
         </div>
 
-        <div className="relative">
-          <div className="max-w-sm text-[26px] font-extrabold leading-tight tracking-[-0.02em]">
+        <div>
+          <h2 className="max-w-md text-[40px] font-extrabold leading-[1.02] tracking-[-0.04em]">
             Kwitansi, laporan, dan dashboard keuangan dalam satu tempat.
-          </div>
-          <p className="mt-3 max-w-sm text-[13.5px] leading-relaxed text-[#a9b8d4]">
+          </h2>
+          <p className="mt-4 max-w-sm text-[13.5px] leading-relaxed text-[#a89c88]">
             Otomatisasi administrasi bongkar muat — nomor kwitansi & terbilang
             otomatis, PDF sekali klik, rekap bulanan realtime.
           </p>
         </div>
 
-        <div className="relative flex gap-8 text-white">
-          <div>
-            <div className="text-[22px] font-extrabold tabnum">150</div>
-            <div className="text-[12px] text-[#a9b8d4]">Kwitansi</div>
-          </div>
-          <div>
-            <div className="text-[22px] font-extrabold tabnum">Rp 550jt</div>
-            <div className="text-[12px] text-[#a9b8d4]">Pengeluaran</div>
-          </div>
-          <div>
-            <div className="text-[22px] font-extrabold tabnum">25</div>
-            <div className="text-[12px] text-[#a9b8d4]">Perusahaan</div>
-          </div>
+        <div className="flex gap-9">
+          <Stat value="150" label="KWITANSI" />
+          <Stat value="Rp 550jt" label="PENGELUARAN" />
+          <Stat value="25" label="PERUSAHAAN" />
         </div>
       </div>
 
-      {/* Form panel */}
+      {/* Form */}
       <div className="flex flex-1 items-center justify-center p-6">
         <div className="w-full max-w-[380px]">
-          <div className="mb-6 flex items-center gap-3 lg:hidden">
-            <BrandMark size={40} radius={11} />
-            <span className="text-[17px] font-extrabold text-ink">
-              PT Kecap FOMS
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <div className="flex size-10 items-center justify-center bg-ink text-[20px] font-extrabold text-on-ink">
+              K
+            </div>
+            <span className="text-[17px] font-extrabold tracking-[-0.02em] text-ink">
+              PT KECAP FOMS
             </span>
           </div>
-          <h1 className="text-[22px] font-extrabold tracking-[-0.01em] text-ink">
+          <div className="eyebrow text-[11px] tracking-[0.18em]">MASUK</div>
+          <h1 className="mt-2 text-[34px] font-extrabold tracking-[-0.03em] text-ink">
             Masuk ke akun Anda
           </h1>
-          <p className="mb-6 mt-1 text-[13px] text-muted-foreground">
+          <p className="mb-8 mt-2 text-[13px] text-body">
             Selamat datang kembali. Silakan masuk untuk melanjutkan.
           </p>
           <Suspense>

@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -17,12 +16,14 @@ export interface MasterItem {
   primary: string;
   secondary?: string;
 }
-
 export interface FieldDef {
   key: string;
   label: string;
   placeholder?: string;
 }
+
+const uInput =
+  "w-full border-b border-faint bg-transparent pb-2 text-[15px] text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta";
 
 export function MasterManager({
   title,
@@ -47,7 +48,7 @@ export function MasterManager({
   const [deleteTarget, setDeleteTarget] = useState<MasterItem | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const demoNote = (r: MasterActionResult) =>
+  const note = (r: MasterActionResult) =>
     r.ok && r.demo ? "Mode demo — tidak tersimpan." : undefined;
 
   function submitAdd() {
@@ -57,7 +58,7 @@ export function MasterManager({
         toast.error("Gagal menambah", { description: res.error });
         return;
       }
-      toast.success("Berhasil ditambah", { description: demoNote(res) });
+      toast.success("Berhasil ditambah", { description: note(res) });
       setAddOpen(false);
       setForm({});
       router.refresh();
@@ -73,54 +74,52 @@ export function MasterManager({
         toast.error("Gagal menghapus", { description: res.error });
         return;
       }
-      toast.success("Berhasil dihapus", { description: demoNote(res) });
+      toast.success("Berhasil dihapus", { description: note(res) });
       setDeleteTarget(null);
       router.refresh();
     });
   }
 
   return (
-    <div className="overflow-hidden rounded-[14px] border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-divider px-[18px] py-[13px]">
-        <div className="text-sm font-bold text-ink">{title}</div>
+    <div>
+      <div className="mb-1 flex items-center justify-between border-b-2 border-ink pb-3">
+        <h2 className="text-[17px] font-extrabold tracking-[-0.02em] text-ink">
+          {title}
+        </h2>
         <button
           onClick={() => {
             setForm({});
             setAddOpen(true);
           }}
-          className="flex items-center gap-1.5 rounded-[10px] bg-brand px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-brand-strong"
+          className="text-[11.5px] font-bold tracking-[0.12em] text-brand"
         >
-          <Plus className="size-3.5" strokeWidth={2.75} />
-          {addLabel}
+          + {addLabel.toUpperCase()}
         </button>
       </div>
 
       {items.length === 0 ? (
-        <div className="px-[18px] py-10 text-center text-[13px] text-muted-foreground">
-          {emptyText}
-        </div>
+        <div className="py-8 text-[13px] text-meta">{emptyText}</div>
       ) : (
         items.map((it) => (
           <div
             key={it.id}
-            className="flex items-center justify-between gap-3 border-t border-page px-[18px] py-3 first:border-t-0"
+            className="flex items-center justify-between gap-3 border-b border-rule py-3.5"
           >
             <div className="min-w-0">
-              <div className="truncate text-[13.5px] font-semibold text-ink">
+              <div className="truncate text-[14.5px] font-bold text-ink">
                 {it.primary}
               </div>
               {it.secondary && (
-                <div className="truncate text-[12px] text-meta">
+                <div className="mt-0.5 truncate text-[11.5px] tracking-[0.04em] text-meta">
                   {it.secondary}
                 </div>
               )}
             </div>
             <button
               onClick={() => setDeleteTarget(it)}
-              className="flex size-8 flex-none items-center justify-center rounded-lg border border-line text-danger hover:bg-danger-soft"
-              title="Hapus"
+              className="flex-none text-[10.5px] font-bold tracking-[0.1em] text-brand"
             >
-              <Trash2 className="size-4" />
+              HAPUS
             </button>
           </div>
         ))
@@ -132,10 +131,10 @@ export function MasterManager({
           <DialogHeader>
             <DialogTitle>{addLabel}</DialogTitle>
           </DialogHeader>
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             {fields.map((f) => (
-              <div key={f.key}>
-                <div className="mb-1.5 text-[12.5px] font-semibold text-muted-foreground">
+              <div key={f.key} className="flex flex-col gap-1.5">
+                <div className="eyebrow text-[10.5px] tracking-[0.14em]">
                   {f.label}
                 </div>
                 <input
@@ -144,31 +143,30 @@ export function MasterManager({
                     setForm((p) => ({ ...p, [f.key]: e.target.value }))
                   }
                   placeholder={f.placeholder}
-                  className="h-[42px] w-full rounded-[10px] border border-line bg-surface px-[13px] text-[13.5px] text-ink outline-none focus:border-brand focus:ring-[3px] focus:ring-brand-soft placeholder:text-meta"
+                  className={uInput}
                 />
               </div>
             ))}
           </div>
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-4">
             <button
               onClick={() => setAddOpen(false)}
-              className="rounded-[10px] border border-line px-4 py-2 text-[13px] font-semibold text-body hover:bg-surface-2"
+              className="px-2 py-2 text-[12px] font-bold tracking-[0.08em] text-meta hover:text-ink"
             >
-              Batal
+              BATAL
             </button>
             <button
               onClick={submitAdd}
               disabled={pending}
-              className="flex items-center gap-2 rounded-[10px] bg-navy px-4 py-2 text-[13px] font-semibold text-white hover:bg-navy/90 disabled:opacity-60"
+              className="bg-ink px-5 py-2.5 text-[12px] font-bold tracking-[0.08em] text-on-ink disabled:opacity-60"
             >
-              {pending && <Loader2 className="size-4 animate-spin" />}
-              Simpan
+              {pending ? "MENYIMPAN…" : "SIMPAN"}
             </button>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* Delete confirm dialog */}
+      {/* Delete confirm */}
       <Dialog
         open={!!deleteTarget}
         onOpenChange={(o) => {
@@ -179,25 +177,23 @@ export function MasterManager({
           <DialogHeader>
             <DialogTitle>Hapus data?</DialogTitle>
           </DialogHeader>
-          <p className="text-[13px] leading-relaxed text-muted-foreground">
-            Yakin hapus{" "}
-            <b className="text-ink">{deleteTarget?.primary}</b>? Kwitansi yang
-            memakainya tidak ikut terhapus (referensinya dikosongkan).
+          <p className="text-[13px] leading-relaxed text-body">
+            Yakin hapus <b className="text-ink">{deleteTarget?.primary}</b>?
+            Kwitansi yang memakainya tidak ikut terhapus.
           </p>
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-4">
             <button
               onClick={() => setDeleteTarget(null)}
-              className="rounded-[10px] border border-line px-4 py-2 text-[13px] font-semibold text-body hover:bg-surface-2"
+              className="px-2 py-2 text-[12px] font-bold tracking-[0.08em] text-meta hover:text-ink"
             >
-              Batal
+              BATAL
             </button>
             <button
               onClick={confirmDelete}
               disabled={pending}
-              className="flex items-center gap-2 rounded-[10px] bg-danger px-4 py-2 text-[13px] font-semibold text-white hover:bg-danger/90 disabled:opacity-60"
+              className="bg-brand px-5 py-2.5 text-[12px] font-bold tracking-[0.08em] text-on-ink disabled:opacity-60"
             >
-              {pending && <Loader2 className="size-4 animate-spin" />}
-              Hapus
+              {pending ? "MENGHAPUS…" : "HAPUS"}
             </button>
           </div>
         </DialogContent>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Masthead } from "@/components/layout/masthead";
 import { Pagination } from "@/components/kwitansi/pagination";
 import { ReceiptFilters } from "@/components/kwitansi/receipt-filters";
 import { RowActions } from "@/components/kwitansi/row-actions";
@@ -7,15 +7,20 @@ import { StatusBadge } from "@/components/status-badge";
 import { getReceipts } from "@/lib/data/receipts";
 import { getCompanies } from "@/lib/data/master";
 import { getSettings } from "@/lib/data/settings";
-import { formatDateShort, formatNumber, formatRupiah, formatRupiahCompact } from "@/lib/format";
+import {
+  formatDateShort,
+  formatNumber,
+  formatRupiah,
+  formatRupiahCompact,
+} from "@/lib/format";
 import type { ReceiptStatus } from "@/lib/types";
 
 export const metadata = { title: "Kwitansi · FOMS" };
 
 const COLS =
-  "grid grid-cols-[40px_110px_1.5fr_1.1fr_120px_100px_140px] items-center gap-x-4";
+  "grid grid-cols-[44px_110px_1.5fr_1.05fr_116px_96px_128px] items-center gap-3";
 
-function first(v: string | string[] | undefined): string | undefined {
+function first(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;
 }
 
@@ -25,7 +30,6 @@ export default async function KwitansiPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-
   const q = first(sp.q);
   const companyId = first(sp.companyId);
   const status = first(sp.status) as ReceiptStatus | undefined;
@@ -61,30 +65,25 @@ export default async function KwitansiPage({
   }
 
   return (
-    <div className="flex flex-col gap-[14px] p-[18px]">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[17px] font-extrabold tracking-[-0.01em] text-ink">
-            Kwitansi
-          </h1>
-          <p className="text-xs text-meta">
-            {formatNumber(total)} kwitansi · {formatRupiahCompact(sumAmount)} total
-          </p>
-        </div>
-        <Link
-          href="/kwitansi/baru"
-          className="flex items-center gap-2 rounded-[10px] bg-brand px-4 py-[9px] text-[13px] font-semibold text-white hover:bg-brand-strong"
-        >
-          <Plus className="size-4" strokeWidth={2.75} />
-          Buat Kwitansi
-        </Link>
-      </div>
+    <div className="flex flex-col">
+      <Masthead
+        eyebrow={`${formatNumber(total)} KWITANSI · ${formatRupiahCompact(sumAmount)} TOTAL`}
+        title="Kwitansi"
+        actions={
+          <Link
+            href="/kwitansi/baru"
+            className="bg-ink px-[18px] py-[11px] text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-ink/90"
+          >
+            + KWITANSI BARU
+          </Link>
+        }
+      />
 
       <ReceiptFilters companies={companies} year={filterYear} />
 
-      <div className="overflow-hidden rounded-[14px] border border-line bg-surface">
+      <div className="px-5 md:px-[34px]">
         {rows.length === 0 ? (
-          <div className="px-4 py-16 text-center text-[13px] text-muted-foreground">
+          <div className="py-16 text-center text-[13px] text-meta">
             Tidak ada kwitansi yang cocok dengan filter.
           </div>
         ) : (
@@ -92,38 +91,41 @@ export default async function KwitansiPage({
             {/* Desktop table */}
             <div className="hidden md:block">
               <div
-                className={`${COLS} border-b border-divider bg-surface-2 px-4 py-[11px] text-[11.5px] font-bold uppercase tracking-[0.03em] text-meta`}
+                className={`${COLS} eyebrow border-b border-t-2 border-ink py-2.5 text-[10.5px] tracking-[0.16em]`}
               >
-                <div>No</div>
-                <div>Nomor</div>
-                <div>Perusahaan</div>
-                <div className="text-right">Nominal</div>
-                <div>Tanggal</div>
-                <div>Status</div>
-                <div className="text-right">Aksi</div>
+                <div>NO</div>
+                <div>NOMOR</div>
+                <div>PERUSAHAAN</div>
+                <div className="text-right">NOMINAL</div>
+                <div className="text-right">TANGGAL</div>
+                <div className="text-right">STATUS</div>
+                <div className="text-right">AKSI</div>
               </div>
               {rows.map((r, i) => (
-                <div
-                  key={r.id}
-                  className={`${COLS} border-b border-page px-4 py-3 text-[13px] transition-colors hover:bg-surface-2`}
-                >
-                  <div className="font-semibold text-meta">
+                <div key={r.id} className={`${COLS} border-b border-rule py-[15px]`}>
+                  <div className="text-[12px] font-bold tabnum text-faint">
                     {(page - 1) * pageSize + i + 1}
                   </div>
-                  <div className="font-bold tabnum text-navy">
+                  <div className="text-[14px] font-extrabold tabnum text-ink">
                     {r.receipt_number}
                   </div>
-                  <div className="truncate pr-2 text-body">{r.company_name}</div>
-                  <div className="text-right font-bold tabnum text-ink">
+                  <div className="truncate text-[14.5px] text-ink">
+                    {r.company_name}
+                  </div>
+                  <div className="text-right text-[15px] font-extrabold tabnum text-ink">
                     {formatRupiah(r.payment_amount)}
                   </div>
-                  <div className="tabnum text-muted-foreground">
+                  <div className="text-right text-[13px] tabnum text-meta">
                     {formatDateShort(r.payment_date)}
                   </div>
-                  <div>
+                  <div className="text-right">
                     <StatusBadge status={r.status} />
                   </div>
-                  <RowActions receipt={r} settings={settings} />
+                  <RowActions
+                    receipt={r}
+                    settings={settings}
+                    className="justify-end"
+                  />
                 </div>
               ))}
             </div>
@@ -131,42 +133,32 @@ export default async function KwitansiPage({
             {/* Mobile cards */}
             <div className="md:hidden">
               {rows.map((r) => (
-                <div
-                  key={r.id}
-                  className="flex flex-col gap-2 border-b border-page p-4"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[13px] font-bold tabnum text-navy">
+                <div key={r.id} className="border-b border-rule py-4">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[13px] font-extrabold tabnum tracking-[0.02em] text-ink">
                       {r.receipt_number}
                     </span>
                     <StatusBadge status={r.status} />
                   </div>
-                  <div className="truncate text-[13px] text-body">
+                  <div className="mt-1.5 text-[17px] font-bold leading-tight tracking-[-0.015em] text-ink">
                     {r.company_name}
                   </div>
-                  <div className="flex items-end justify-between gap-2">
-                    <div>
-                      <div className="text-[15px] font-bold tabnum text-ink">
-                        {formatRupiah(r.payment_amount)}
-                      </div>
-                      <div className="text-[12px] tabnum text-meta">
-                        {formatDateShort(r.payment_date)}
-                      </div>
-                    </div>
-                    <RowActions receipt={r} settings={settings} />
+                  <div className="mt-2 flex items-baseline justify-between gap-2">
+                    <span className="text-[22px] font-extrabold tabnum tracking-[-0.03em] text-ink">
+                      {formatRupiah(r.payment_amount)}
+                    </span>
+                    <span className="text-[11px] font-bold tracking-[0.08em] text-meta">
+                      {formatDateShort(r.payment_date)}
+                    </span>
                   </div>
+                  <RowActions receipt={r} settings={settings} className="mt-3" />
                 </div>
               ))}
             </div>
           </>
         )}
 
-        <Pagination
-          page={page}
-          pageSize={pageSize}
-          total={total}
-          params={params}
-        />
+        <Pagination page={page} pageSize={pageSize} total={total} params={params} />
       </div>
     </div>
   );

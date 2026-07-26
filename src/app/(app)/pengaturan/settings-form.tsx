@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { Masthead } from "@/components/layout/masthead";
 import { KwitansiPaper } from "@/components/kwitansi/kwitansi-paper";
 import { formatReceiptNumber } from "@/lib/receipt-number";
 import type { Settings } from "@/lib/settings";
@@ -11,42 +11,32 @@ import { terbilang } from "@/lib/terbilang";
 import { settingsSchema } from "@/lib/validators";
 import { updateSettings } from "./actions";
 
+const uInput =
+  "w-full border-b border-faint bg-transparent pb-2 text-[15px] text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta";
+
 function Field({
   label,
   value,
   onChange,
   placeholder,
-  textarea,
   hint,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
-  textarea?: boolean;
   hint?: string;
 }) {
   return (
-    <div>
-      <div className="mb-[7px] text-[12.5px] font-semibold text-muted-foreground">
-        {label}
-      </div>
-      {textarea ? (
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className="min-h-[64px] w-full resize-y rounded-[10px] border border-line bg-surface px-[13px] py-[10px] text-[13.5px] leading-relaxed text-ink outline-none focus:border-brand focus:ring-[3px] focus:ring-brand-soft placeholder:text-meta"
-        />
-      ) : (
-        <input
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className="h-[42px] w-full rounded-[10px] border border-line bg-surface px-[13px] text-[13.5px] text-ink outline-none focus:border-brand focus:ring-[3px] focus:ring-brand-soft placeholder:text-meta"
-        />
-      )}
-      {hint && <div className="mt-1.5 text-[11.5px] text-meta">{hint}</div>}
+    <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className="eyebrow text-[10.5px] tracking-[0.14em]">{label}</div>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className={uInput}
+      />
+      {hint && <div className="text-[11px] text-meta">{hint}</div>}
     </div>
   );
 }
@@ -59,8 +49,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 rounded-[14px] border border-line bg-surface px-[22px] py-5">
-      <div className="text-[15px] font-bold text-ink">{title}</div>
+    <div className="flex flex-col gap-5 border-t border-rule pt-5">
+      <div className="eyebrow text-[10.5px] tracking-[0.18em]">{title}</div>
       {children}
     </div>
   );
@@ -70,7 +60,6 @@ export function SettingsForm({ initial }: { initial: Settings }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [s, setS] = useState<Settings>(initial);
-
   const set = (patch: Partial<Settings>) => setS((p) => ({ ...p, ...patch }));
 
   const numberExample = s.receiptPattern.trim()
@@ -101,25 +90,27 @@ export function SettingsForm({ initial }: { initial: Settings }) {
   }
 
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="sticky top-0 z-10 flex flex-none items-center justify-between border-b border-line bg-surface px-4 py-2.5 md:h-14 md:px-[18px] md:py-0">
-        <span className="text-base font-extrabold text-ink">Pengaturan</span>
-        <button
-          onClick={save}
-          disabled={pending}
-          className="flex items-center gap-2 rounded-[10px] bg-navy px-[18px] py-[9px] text-[13px] font-semibold text-white hover:bg-navy/90 disabled:opacity-60"
-        >
-          {pending && <Loader2 className="size-4 animate-spin" />}
-          Simpan
-        </button>
-      </div>
+    <div className="flex min-h-full flex-col pb-24 md:pb-0">
+      <Masthead
+        eyebrow="PT KECAP · PENGATURAN"
+        title="Pengaturan"
+        actions={
+          <button
+            onClick={save}
+            disabled={pending}
+            className="bg-ink px-5 py-3 text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-ink/90 disabled:opacity-60"
+          >
+            {pending ? "MENYIMPAN…" : "SIMPAN"}
+          </button>
+        }
+      />
 
-      <div className="flex flex-1 flex-col gap-[18px] p-4 lg:flex-row lg:p-[18px]">
+      <div className="flex flex-1 flex-col md:flex-row">
         {/* Form */}
-        <div className="flex min-w-0 flex-1 flex-col gap-[18px]">
-          <Section title="Umum">
+        <div className="flex flex-col gap-5 border-b border-rule px-5 py-6 md:flex-1 md:border-b-0 md:border-r md:px-8">
+          <Section title="UMUM">
             <Field
-              label="Kota (tempat & tanggal)"
+              label="KOTA (TEMPAT & TANGGAL)"
               value={s.city}
               onChange={(v) => set({ city: v })}
               placeholder="Jakarta"
@@ -127,70 +118,72 @@ export function SettingsForm({ initial }: { initial: Settings }) {
             />
           </Section>
 
-          <Section title="Rekening Pembayaran">
+          <Section title="REKENING PEMBAYARAN">
             <Field
-              label="Bank"
+              label="BANK"
               value={s.bankName}
               onChange={(v) => set({ bankName: v })}
               placeholder="Bank Central Asia (BCA)"
             />
-            <Field
-              label="Atas Nama"
-              value={s.bankAccountName}
-              onChange={(v) => set({ bankAccountName: v })}
-              placeholder="Taufic Yuniyanto"
-            />
-            <Field
-              label="No. Rekening"
-              value={s.bankAccountNumber}
-              onChange={(v) => set({ bankAccountNumber: v })}
-              placeholder="0073303661"
-            />
+            <div className="flex flex-col gap-5 sm:flex-row sm:gap-6">
+              <Field
+                label="ATAS NAMA"
+                value={s.bankAccountName}
+                onChange={(v) => set({ bankAccountName: v })}
+                placeholder="Nama pemilik rekening"
+              />
+              <Field
+                label="NO. REKENING"
+                value={s.bankAccountNumber}
+                onChange={(v) => set({ bankAccountNumber: v })}
+                placeholder="0000000000"
+              />
+            </div>
           </Section>
 
-          <Section title="Penandatangan">
+          <Section title="PENANDATANGAN">
             <Field
-              label="Nama Penandatangan"
+              label="NAMA PENANDATANGAN"
               value={s.signerName}
               onChange={(v) => set({ signerName: v })}
-              placeholder="Taufic Yuniyanto"
+              placeholder="Nama penandatangan"
             />
           </Section>
 
-          <Section title="Nomor Kwitansi">
+          <Section title="NOMOR KWITANSI">
             <Field
-              label="Pola Nomor"
+              label="POLA NOMOR"
               value={s.receiptPattern}
               onChange={(v) => set({ receiptPattern: v })}
               placeholder="{seq3}/{roman}/{yy}"
               hint="Token: {seq3}=009 · {seq}=9 · {roman}=VII · {month}=07 · {yy}=26 · {yyyy}=2026"
             />
-            <div className="rounded-[10px] bg-surface-2 px-[13px] py-2.5 text-[13px]">
-              <span className="text-muted-foreground">Contoh: </span>
-              <span className="font-bold tabnum text-navy">{numberExample}</span>
+            <div className="text-[13px]">
+              <span className="text-meta">Contoh: </span>
+              <span className="font-extrabold tabnum text-ink">
+                {numberExample}
+              </span>
             </div>
           </Section>
         </div>
 
         {/* Live preview */}
-        <div className="flex w-full flex-col gap-3 lg:w-[500px] lg:flex-none">
-          <div className="text-[13px] font-bold uppercase tracking-[0.04em] text-muted-foreground">
-            Preview Kwitansi
+        <div className="flex w-full flex-col gap-3.5 px-5 py-6 md:w-[512px] md:flex-none md:px-8">
+          <div className="eyebrow text-[10.5px] tracking-[0.18em]">
+            PREVIEW KWITANSI
           </div>
-          <div className="lg:sticky lg:top-[72px]">
-            <KwitansiPaper
-              settings={s}
-              data={{
-                number: numberExample,
-                date: new Date().toISOString(),
-                companyName: "PT. PBM",
-                amount: 2_500_000,
-                amountWords: terbilang(2_500_000),
-                description: "Pemakaian 1 Shift Forklift 15 ton",
-                vesselName: null,
-              }}
-            />
-          </div>
+          <KwitansiPaper
+            settings={s}
+            data={{
+              number: numberExample,
+              date: new Date().toISOString(),
+              companyName: "PT. PBM",
+              amount: 2_500_000,
+              amountWords: terbilang(2_500_000),
+              description: "Pemakaian 1 Shift Forklift 15 ton",
+              vesselName: null,
+            }}
+          />
         </div>
       </div>
     </div>

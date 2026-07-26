@@ -5,29 +5,40 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ------------------------------------------------------------------ */
-/*  FOMS design tokens (from design_handoff README + FOMS.dc.html 1c)  */
-/*  Exact hex values so screens recreate the hi-fi mock pixel-close.   */
+/*  FOMS design tokens — "Editorial Cetak" (handoff 2b).              */
+/*  Paper/ink, vermillion accent, radius 0, lines instead of cards.   */
+/*  Token NAMES are reused so structure classes flip automatically:   */
+/*  page=paper, ink, brand=vermillion, line=rule, meta=muted, etc.    */
 /* ------------------------------------------------------------------ */
 @theme {
-  --color-navy: #14294a;         /* top-nav, headings, dark primary btn, kwitansi accent */
-  --color-navy-deep: #0f1e38;    /* deep navy (alt sidebar / pekat) */
-  --color-brand: #2b5bd7;        /* action buttons, links, bar chart, active state, logo */
-  --color-brand-strong: #1c46b0; /* brand hover */
-  --color-brand-soft: #eaf0ff;   /* active item bg, soft accent icons */
-  --color-ink: #101f36;          /* main text */
-  --color-body: #334155;         /* secondary text (slate-600) */
-  --color-meta: #94a3b8;         /* placeholder, subtitle, meta (slate-400) */
-  --color-line: #e5e9f0;         /* card & input border */
-  --color-divider: #eef1f5;      /* table lines */
-  --color-page: #f4f6fa;         /* content area background */
-  --color-surface: #ffffff;      /* cards, inputs, tables */
-  --color-surface-2: #f8fafc;    /* subtle bg, table header */
-  --color-success: #1f9d6b;
-  --color-success-soft: #e6f6ef;
-  --color-warning: #c98a1e;
-  --color-warning-soft: #fdf3e1;
-  --color-danger: #d1495b;
-  --color-danger-soft: #fbe9ec;
+  --color-paper: #f2ede4; /* app background (cream paper) */
+  --color-page: #f2ede4; /* alias — body uses bg-page */
+  --color-ink: #1a1a1a; /* text, headings, dark buttons, per-PT bars */
+  --color-body: #4a4438; /* secondary paragraph text */
+  --color-meta: #8a7f6d; /* eyebrow labels, meta, placeholder, inactive nav */
+  --color-faint: #b3a894; /* row numbers, field underlines, signature line */
+  --color-line: #ded5c6; /* thin rules (replaces card borders) */
+  --color-rule: #ded5c6;
+  --color-divider: #ded5c6; /* table lines */
+  --color-rule-soft: #e5ded1; /* rules inside the kwitansi document */
+  --color-on-ink: #f2ede4; /* text on ink surfaces */
+
+  /* Vermillion accent lives on the `brand` name (bars, CTA, links, Pending). */
+  --color-brand: #e8503a;
+  --color-brand-strong: #cf3f2b;
+  --color-brand-soft: #f7e4de;
+
+  /* Kept names → editorial values so any leftover usage stays on-palette. */
+  --color-navy: #1a1a1a;
+  --color-navy-deep: #1a1a1a;
+  --color-surface: #ffffff; /* only white surfaces (kwitansi hardcodes its own) */
+  --color-surface-2: #e9e1d3; /* subtle darker paper */
+  --color-success: #1a1a1a;
+  --color-success-soft: #e5ded1;
+  --color-warning: #e8503a;
+  --color-warning-soft: #f7e4de;
+  --color-danger: #e8503a;
+  --color-danger-soft: #f7e4de;
 
   --font-sans: var(--font-sans-family, ui-sans-serif), system-ui, "Segoe UI",
     Roboto, Arial, sans-serif;
@@ -76,62 +87,40 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Map shadcn semantic tokens onto the FOMS palette (light-only for v1). */
+/* shadcn semantic tokens → editorial (sharp corners, ink/paper, vermillion). */
 :root {
-  --radius: 0.75rem; /* rounded-md ~= 10px (buttons/inputs), rounded-lg = 12px */
-  --background: #ffffff;
-  --foreground: #101f36;
+  --radius: 0px; /* no rounded corners anywhere */
+  --background: #f2ede4;
+  --foreground: #1a1a1a;
   --card: #ffffff;
-  --card-foreground: #101f36;
+  --card-foreground: #1a1a1a;
   --popover: #ffffff;
-  --popover-foreground: #101f36;
-  --primary: #14294a;
-  --primary-foreground: #ffffff;
-  --secondary: #eef1f5;
-  --secondary-foreground: #14294a;
-  --muted: #f4f6fa;
-  --muted-foreground: #64748b;
-  --accent: #eaf0ff;
-  --accent-foreground: #14294a;
-  --destructive: #d1495b;
-  --border: #e5e9f0;
-  --input: #e5e9f0;
-  --ring: #2b5bd7;
-  --chart-1: #2b5bd7;
-  --chart-2: #14294a;
-  --chart-3: #7ba0f2;
-  --chart-4: #1f9d6b;
-  --chart-5: #c98a1e;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #101f36;
-  --sidebar-primary: #14294a;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eaf0ff;
-  --sidebar-accent-foreground: #14294a;
-  --sidebar-border: #e5e9f0;
-  --sidebar-ring: #2b5bd7;
-}
-
-.dark {
-  /* v1 is light-only (dark mode is a V2 roadmap item); kept for shadcn parity */
-  --background: #0f1e38;
-  --foreground: #f4f6fa;
-  --card: #14294a;
-  --card-foreground: #f4f6fa;
-  --popover: #14294a;
-  --popover-foreground: #f4f6fa;
-  --primary: #2b5bd7;
-  --primary-foreground: #ffffff;
-  --secondary: #1c3057;
-  --secondary-foreground: #f4f6fa;
-  --muted: #1c3057;
-  --muted-foreground: #a9b8d4;
-  --accent: #1c3057;
-  --accent-foreground: #f4f6fa;
-  --destructive: #d1495b;
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.15);
-  --ring: #2b5bd7;
+  --popover-foreground: #1a1a1a;
+  --primary: #1a1a1a;
+  --primary-foreground: #f2ede4;
+  --secondary: #e5ded1;
+  --secondary-foreground: #1a1a1a;
+  --muted: #ded5c6;
+  --muted-foreground: #8a7f6d;
+  --accent: #e5ded1;
+  --accent-foreground: #1a1a1a;
+  --destructive: #e8503a;
+  --border: #ded5c6;
+  --input: #ded5c6;
+  --ring: #e8503a;
+  --chart-1: #e8503a;
+  --chart-2: #1a1a1a;
+  --chart-3: #8a7f6d;
+  --chart-4: #b3a894;
+  --chart-5: #4a4438;
+  --sidebar: #f2ede4;
+  --sidebar-foreground: #1a1a1a;
+  --sidebar-primary: #1a1a1a;
+  --sidebar-primary-foreground: #f2ede4;
+  --sidebar-accent: #e5ded1;
+  --sidebar-accent-foreground: #1a1a1a;
+  --sidebar-border: #ded5c6;
+  --sidebar-ring: #e8503a;
 }
 
 @layer base {
@@ -149,20 +138,30 @@
     @apply bg-page text-ink;
     -webkit-font-smoothing: antialiased;
   }
-  /* Currency / numbers always tabular per design tokens */
   .tabnum {
     font-variant-numeric: tabular-nums;
   }
+  /* Editorial eyebrow label (uppercase, tracked, muted). Size set inline. */
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-weight: 700;
+    color: var(--color-meta);
+  }
+  /* Active nav / pagination highlighter — vermillion underline mark. */
+  .mark {
+    box-shadow: inset 0 -8px 0 var(--color-brand);
+  }
 }
 
-/* Thin scrollbars matching the mock */
+/* Thin scrollbars (warm paper tone) */
 ::-webkit-scrollbar {
   width: 9px;
   height: 9px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cfd8e3;
-  border-radius: 20px;
+  background: #cdbfa8;
+  border-radius: 0;
 }
 
 /* Floating folder loader (adapted from Uiverse.io by TheAbieza) */

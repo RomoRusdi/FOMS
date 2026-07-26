@@ -1,9 +1,11 @@
+import Link from "next/link";
+import { Masthead } from "@/components/layout/masthead";
 import { MonthlyBars } from "@/components/dashboard/monthly-bars";
 import { RankedBars } from "@/components/dashboard/ranked-bars";
 import { RecentReceipts } from "@/components/dashboard/recent-receipts";
 import { StatStrip } from "@/components/dashboard/stat-strip";
 import { getDashboardData } from "@/lib/data/dashboard";
-import { formatDateTime, yearOf } from "@/lib/format";
+import { yearOf } from "@/lib/format";
 
 export const metadata = { title: "Dashboard · FOMS" };
 
@@ -12,33 +14,45 @@ export default async function DashboardPage() {
   const year = yearOf(data.updatedAt);
 
   return (
-    <div className="flex flex-col gap-[14px] p-[18px]">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-[17px] font-extrabold tracking-[-0.01em] text-ink">
-          Ringkasan Operasional
-        </h1>
-        <div className="text-xs text-meta">
-          Diperbarui {formatDateTime(data.updatedAt)}
-        </div>
-      </div>
+    <div className="flex flex-col">
+      <Masthead
+        eyebrow="PT KECAP · FINANCIAL OPERATION"
+        title="Ringkasan Operasional"
+        actions={
+          <Link
+            href="/kwitansi/baru"
+            className="bg-ink px-[18px] py-[11px] text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-ink/90"
+          >
+            + KWITANSI BARU
+          </Link>
+        }
+      />
 
       <StatStrip stats={data.stats} />
 
-      <div className="flex flex-col gap-[14px] lg:flex-row lg:items-stretch">
-        <section className="min-w-0 rounded-xl border border-line bg-surface px-[18px] py-[15px] lg:flex-[1.6]">
-          <div className="mb-1 text-sm font-bold text-ink">
-            Pengeluaran per Bulan · {year}
+      <section className="border-b border-rule px-5 py-6 md:px-[34px]">
+        <div className="mb-4 flex items-baseline justify-between gap-3">
+          <h2 className="text-[17px] font-extrabold tracking-[-0.02em] text-ink md:text-[19px]">
+            Pengeluaran per Bulan
+          </h2>
+          <div className="eyebrow text-[10px] tracking-[0.14em] md:text-[11px]">
+            DALAM JUTA RUPIAH · {year}
           </div>
-          <MonthlyBars data={data.monthly} />
-        </section>
+        </div>
+        <MonthlyBars data={data.monthly} />
+      </section>
 
-        <section className="min-w-0 rounded-xl border border-line bg-surface px-[18px] py-[15px] lg:flex-1">
-          <div className="mb-3 text-sm font-bold text-ink">per PT</div>
-          <RankedBars data={data.perCompany} fillClassName="bg-navy" />
+      <div className="flex flex-col md:flex-row">
+        <section className="border-b border-rule px-5 py-6 md:flex-1 md:border-b-0 md:border-r md:px-[34px]">
+          <h2 className="mb-4 text-[17px] font-extrabold tracking-[-0.02em] text-ink">
+            Per Perusahaan
+          </h2>
+          <RankedBars data={data.perCompany} />
+        </section>
+        <section className="px-5 py-6 md:flex-[1.25] md:px-[34px]">
+          <RecentReceipts receipts={data.recentReceipts} />
         </section>
       </div>
-
-      <RecentReceipts receipts={data.recentReceipts} />
     </div>
   );
 }

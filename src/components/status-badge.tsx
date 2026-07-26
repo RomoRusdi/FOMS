@@ -1,10 +1,11 @@
 import { cn } from "@/lib/utils";
 import type { ReceiptStatus } from "@/lib/types";
 
+// Editorial: status is uppercase colored text, not a chip.
 const STYLES: Record<ReceiptStatus, string> = {
-  Lunas: "bg-success-soft text-success",
-  Pending: "bg-warning-soft text-warning",
-  Draft: "bg-divider text-muted-foreground",
+  Lunas: "text-ink",
+  Pending: "text-brand",
+  Draft: "text-meta",
 };
 
 export function StatusBadge({
@@ -17,7 +18,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-[11px] py-1 text-xs font-semibold",
+        "text-[10.5px] font-extrabold uppercase tracking-[0.12em]",
         STYLES[status],
         className,
       )}

@@ -1,15 +1,10 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const box =
-  "flex size-8 items-center justify-center rounded-lg border border-line text-[13px]";
 
 function hrefFor(base: Record<string, string>, page: number) {
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(base)) if (v) params.set(k, v);
   if (page > 1) params.set("page", String(page));
-  else params.delete("page");
   const qs = params.toString();
   return qs ? `/kwitansi?${qs}` : "/kwitansi";
 }
@@ -29,7 +24,6 @@ export function Pagination({
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
 
-  // Windowed page numbers around the current page.
   const window = 2;
   const start = Math.max(1, page - window);
   const end = Math.min(totalPages, page + window);
@@ -37,44 +31,42 @@ export function Pagination({
   for (let i = start; i <= end; i++) pages.push(i);
 
   return (
-    <div className="flex items-center justify-between px-[18px] py-[14px] text-[13px] text-muted-foreground">
-      <div>
+    <div className="flex items-center justify-between gap-4 py-5 text-[13px]">
+      <div className="tabnum tracking-[0.02em] text-meta">
         Menampilkan {from}–{to} dari {total}
       </div>
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-baseline gap-4 font-bold">
         <Link
           href={hrefFor(params, Math.max(1, page - 1))}
           aria-disabled={page <= 1}
-          className={cn(box, "text-meta", page <= 1 && "pointer-events-none opacity-40")}
+          className={cn(
+            "text-[12px] tracking-[0.1em]",
+            page <= 1 ? "pointer-events-none text-faint" : "text-ink",
+          )}
         >
-          <ChevronLeft className="size-4" />
+          ‹ SEBELUMNYA
         </Link>
-        {start > 1 && <span className="px-1 text-meta">…</span>}
         {pages.map((p) => (
           <Link
             key={p}
             href={hrefFor(params, p)}
             className={cn(
-              box,
-              p === page
-                ? "border-navy bg-navy font-semibold text-white"
-                : "hover:bg-surface-2",
+              "tabnum text-[13px]",
+              p === page ? "mark text-ink" : "text-meta",
             )}
           >
             {p}
           </Link>
         ))}
-        {end < totalPages && <span className="px-1 text-meta">…</span>}
         <Link
           href={hrefFor(params, Math.min(totalPages, page + 1))}
           aria-disabled={page >= totalPages}
           className={cn(
-            box,
-            "text-meta",
-            page >= totalPages && "pointer-events-none opacity-40",
+            "text-[12px] tracking-[0.1em]",
+            page >= totalPages ? "pointer-events-none text-faint" : "text-ink",
           )}
         >
-          <ChevronRight className="size-4" />
+          BERIKUTNYA ›
         </Link>
       </div>
     </div>

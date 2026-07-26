@@ -1,0 +1,52 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+
+const TABS = [
+  { label: "RINGKAS", href: "/dashboard" },
+  { label: "KWITANSI", href: "/kwitansi" },
+  { label: "LAPORAN", href: "/laporan" },
+  { label: "MASTER", href: "/master" },
+];
+
+function Tab({ label, href, active }: { label: string; href: string; active: boolean }) {
+  return (
+    <Link href={href} className="flex flex-1 flex-col items-center gap-1.5">
+      <div
+        className={cn("h-0.5 w-[18px]", active ? "bg-brand" : "bg-transparent")}
+      />
+      <span
+        className={cn(
+          "text-[9.5px] font-bold tracking-[0.1em]",
+          active ? "text-on-ink" : "text-meta",
+        )}
+      >
+        {label}
+      </span>
+    </Link>
+  );
+}
+
+/** Editorial bottom tab bar (mobile only): ink bar, 4 tabs + centered FAB. */
+export function MobileTabBar() {
+  const pathname = usePathname();
+  const active = (h: string) => pathname === h || pathname.startsWith(h + "/");
+
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-30 flex items-center bg-ink px-5 pb-6 pt-3 md:hidden">
+      <Tab {...TABS[0]} active={active(TABS[0].href)} />
+      <Tab {...TABS[1]} active={active(TABS[1].href)} />
+      <Link
+        href="/kwitansi/baru"
+        aria-label="Buat kwitansi"
+        className="-mt-4 flex size-11 flex-none items-center justify-center bg-brand text-2xl font-light text-on-ink"
+      >
+        +
+      </Link>
+      <Tab {...TABS[2]} active={active(TABS[2].href)} />
+      <Tab {...TABS[3]} active={active(TABS[3].href)} />
+    </nav>
+  );
+}

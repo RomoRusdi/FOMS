@@ -64,7 +64,7 @@ export function KwitansiPaper({
   return (
     <div
       style={{ fontFamily: "var(--font-kwitansi), Arial, sans-serif" }}
-      className="rounded-lg border border-line bg-white p-5 text-[13px] text-[#111827] shadow-[0_14px_40px_-16px_rgba(16,31,54,.35)] sm:p-8"
+      className="rounded-[4px] border border-[#d8d2c6] bg-white p-5 text-[13px] text-[#111827] shadow-[0_14px_40px_-16px_rgba(26,26,26,.35)] sm:p-8"
     >
       {/* Title */}
       <div className="flex items-start justify-between">

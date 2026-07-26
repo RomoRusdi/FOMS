@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { Masthead } from "@/components/layout/masthead";
 import { KwitansiPaper } from "@/components/kwitansi/kwitansi-paper";
 import {
   DropdownMenu,
@@ -27,28 +27,32 @@ interface Initial {
   description: string;
 }
 
+const uInput =
+  "w-full border-b border-faint bg-transparent pb-2 text-[15px] text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta";
+
 function Field({
   label,
+  accent,
   children,
 }: {
   label: string;
+  accent?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-w-0 flex-1">
-      <div className="mb-[7px] text-[12.5px] font-semibold text-muted-foreground">
+    <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div
+        className={cn(
+          "eyebrow text-[10.5px] tracking-[0.14em]",
+          accent && "text-brand",
+        )}
+      >
         {label}
       </div>
       {children}
     </div>
   );
 }
-
-const fieldSelect =
-  "flex h-[42px] w-full items-center justify-between rounded-[10px] border border-line bg-surface px-[13px] text-[13px] outline-none data-[popup-open]:border-brand data-[popup-open]:ring-[3px] data-[popup-open]:ring-brand-soft";
-
-const inputCls =
-  "h-[42px] w-full rounded-[10px] border border-line bg-surface px-[13px] text-[13.5px] text-ink outline-none focus:border-brand focus:ring-[3px] focus:ring-brand-soft placeholder:text-meta";
 
 export function CreateReceiptForm({
   companies,
@@ -75,9 +79,7 @@ export function CreateReceiptForm({
   const [amount, setAmount] = useState(initial.amount);
   const [description, setDescription] = useState(initial.description);
   const [bankName, setBankName] = useState(settings.bankName);
-  const [bankAccountName, setBankAccountName] = useState(
-    settings.bankAccountName,
-  );
+  const [bankAccountName, setBankAccountName] = useState(settings.bankAccountName);
   const [bankAccountNumber, setBankAccountNumber] = useState(
     settings.bankAccountNumber,
   );
@@ -92,8 +94,22 @@ export function CreateReceiptForm({
   const vesselName = vessels.find((v) => v.id === vesselId)?.vessel_name ?? null;
   const amountWords = amount > 0 ? terbilang(amount) : "—";
 
+  const pdfData = {
+    number: initialNumber,
+    date,
+    companyName,
+    amount,
+    amountWords,
+    description,
+    vesselName,
+    bankName,
+    bankAccountName,
+    bankAccountNumber,
+    signerName,
+  };
+
   function submit(status: ReceiptStatus) {
-    const input = {
+    const parsed = receiptSchema.safeParse({
       companyId,
       date,
       amount,
@@ -104,15 +120,13 @@ export function CreateReceiptForm({
       bankAccountName,
       bankAccountNumber,
       signerName,
-    };
-    const parsed = receiptSchema.safeParse(input);
+    });
     if (!parsed.success) {
       toast.error("Lengkapi data kwitansi", {
         description: parsed.error.issues[0]?.message,
       });
       return;
     }
-
     startTransition(async () => {
       const res = await createReceipt(parsed.data);
       if (!res.ok) {
@@ -120,9 +134,7 @@ export function CreateReceiptForm({
         return;
       }
       toast.success(status === "Draft" ? "Draft disimpan" : "Kwitansi dibuat", {
-        description: `Nomor ${res.number}${
-          res.demo ? " · mode demo (tidak tersimpan)" : ""
-        }`,
+        description: `Nomor ${res.number}${res.demo ? " · mode demo (tidak tersimpan)" : ""}`,
       });
       router.push("/kwitansi");
       router.refresh();
@@ -138,22 +150,7 @@ export function CreateReceiptForm({
     }
     setPdfBusy(true);
     try {
-      await downloadKwitansiPdf(
-        {
-          number: initialNumber,
-          date,
-          companyName,
-          amount,
-          amountWords,
-          description,
-          vesselName,
-          bankName,
-          bankAccountName,
-          bankAccountNumber,
-          signerName,
-        },
-        settings,
-      );
+      await downloadKwitansiPdf(pdfData, settings);
     } catch {
       toast.error("Gagal membuat PDF");
     } finally {
@@ -161,249 +158,233 @@ export function CreateReceiptForm({
     }
   }
 
-  const stub = (what: string) => () =>
-    toast.info(what, {
+  const stub = () =>
+    toast.info("Export Word", {
       description: "Export Word aktif setelah template .docx disambungkan.",
     });
 
   return (
-    <div className="flex min-h-full flex-col">
-      {/* Sub-header */}
-      <div className="sticky top-0 z-10 flex flex-none flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-4 py-2.5 md:h-14 md:flex-nowrap md:px-[18px] md:py-0">
-        <div className="flex items-center gap-2.5">
-          <span className="hidden text-[13px] font-medium text-meta sm:inline">
-            Kwitansi /
-          </span>
-          <span className="text-base font-extrabold text-ink">
-            Buat Kwitansi
-          </span>
-        </div>
-        <div className="flex flex-1 gap-2.5 md:flex-none">
-          <button
-            onClick={() => submit("Draft")}
-            disabled={pending}
-            className="flex-1 rounded-[10px] border border-line bg-surface px-4 py-[9px] text-[13px] font-semibold text-body hover:bg-surface-2 disabled:opacity-60 md:flex-none"
-          >
-            Simpan Draft
-          </button>
-          <button
-            onClick={() => submit("Lunas")}
-            disabled={pending}
-            className="flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-navy px-[18px] py-[9px] text-[13px] font-semibold text-white hover:bg-navy/90 disabled:opacity-60 md:flex-none"
-          >
-            {pending && <Loader2 className="size-4 animate-spin" />}
-            Generate &amp; Simpan
-          </button>
-        </div>
-      </div>
+    <div className="flex min-h-full flex-col pb-24 md:pb-0">
+      <Masthead
+        eyebrow="KWITANSI / BARU"
+        title="Buat Kwitansi"
+        actions={
+          <>
+            <button
+              onClick={() => submit("Draft")}
+              disabled={pending}
+              className="text-[12px] font-bold tracking-[0.1em] text-meta hover:text-ink disabled:opacity-50"
+            >
+              SIMPAN DRAFT
+            </button>
+            <button
+              onClick={() => submit("Lunas")}
+              disabled={pending}
+              className="bg-brand px-5 py-3 text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-brand-strong disabled:opacity-60"
+            >
+              GENERATE &amp; SIMPAN
+            </button>
+          </>
+        }
+      />
 
-      {/* Content */}
-      <div className="flex flex-1 flex-col gap-[18px] p-4 lg:flex-row lg:p-[18px]">
+      <div className="flex flex-1 flex-col md:flex-row">
         {/* Form */}
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className="flex flex-col gap-4 rounded-[14px] border border-line bg-surface px-[22px] py-5">
-            <div className="text-[15px] font-bold text-ink">Data Kwitansi</div>
+        <div className="flex flex-col gap-6 border-b border-rule px-5 py-6 md:flex-1 md:border-b-0 md:border-r md:px-8">
+          <div className="eyebrow text-[10.5px] tracking-[0.18em]">
+            DATA KWITANSI
+          </div>
 
-            <div className="flex flex-col gap-3.5 sm:flex-row">
-              <Field label="Nomor Kwitansi">
-                <div className="flex h-[42px] items-center justify-between rounded-[10px] border border-line bg-surface-2 px-[13px] font-bold tabnum text-navy">
+          <div className="flex flex-col gap-6 sm:flex-row">
+            <Field label="NOMOR">
+              <div className="flex items-baseline justify-between border-b-2 border-ink pb-2">
+                <span className="text-[19px] font-extrabold tabnum text-ink">
                   {initialNumber}
-                  <span className="rounded-md bg-success-soft px-2 py-[3px] text-[11px] font-semibold text-success">
-                    Otomatis
-                  </span>
-                </div>
-              </Field>
-              <Field label="Tanggal">
-                <input
-                  type="date"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="h-[42px] w-full rounded-[10px] border border-line bg-surface px-[13px] text-[13px] font-medium text-ink outline-none focus:border-brand focus:ring-[3px] focus:ring-brand-soft"
-                />
-              </Field>
-            </div>
+                </span>
+                <span className="text-[9.5px] font-extrabold tracking-[0.12em] text-brand">
+                  OTOMATIS
+                </span>
+              </div>
+            </Field>
+            <Field label="TANGGAL">
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="border-b border-faint bg-transparent pb-2 text-[17px] font-semibold text-ink outline-none focus:border-b-2 focus:border-brand"
+              />
+            </Field>
+          </div>
 
-            <Field label="Nama PT">
-              <DropdownMenu>
-                <DropdownMenuTrigger
+          <Field label="NAMA PT · TERPILIH" accent={!!companyName}>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={cn(
+                  "flex w-full items-baseline justify-between pb-2 outline-none",
+                  companyName ? "border-b-2 border-brand" : "border-b border-faint",
+                )}
+              >
+                <span
                   className={cn(
-                    fieldSelect,
-                    companyName ? "font-medium text-ink" : "text-meta",
+                    "truncate text-[21px] font-bold",
+                    companyName ? "text-ink" : "text-meta",
                   )}
                 >
-                  <span className="truncate">
-                    {companyName || "Pilih perusahaan"}
+                  {companyName || "Pilih perusahaan"}
+                </span>
+                <span className="flex-none text-meta">⌄</span>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="max-h-72 overflow-y-auto">
+                {companies.map((c) => (
+                  <DropdownMenuItem key={c.id} onClick={() => setCompanyId(c.id)}>
+                    {c.company_name}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </Field>
+
+          <div className="flex flex-col gap-6 sm:flex-row">
+            <Field label="NOMINAL">
+              <div className="flex items-baseline gap-2 border-b border-faint pb-2 focus-within:border-b-2 focus-within:border-brand">
+                <span className="text-[13px] font-bold text-meta">RP</span>
+                <input
+                  inputMode="numeric"
+                  value={amount ? formatNumber(amount) : ""}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, "");
+                    setAmount(digits ? parseInt(digits, 10) : 0);
+                  }}
+                  placeholder="0"
+                  className="w-full bg-transparent text-[26px] font-extrabold tracking-[-0.02em] tabnum text-ink outline-none placeholder:font-normal placeholder:text-meta"
+                />
+              </div>
+            </Field>
+            <Field label="KAPAL · OPSIONAL">
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex w-full items-baseline justify-between border-b border-faint pb-2 outline-none">
+                  <span
+                    className={cn(
+                      "truncate text-[17px] font-semibold",
+                      vesselName ? "text-ink" : "text-meta",
+                    )}
+                  >
+                    {vesselName || "Tanpa kapal"}
                   </span>
-                  <ChevronDown className="size-4 flex-none text-meta" />
+                  <span className="flex-none text-meta">⌄</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="max-h-72 overflow-y-auto">
-                  {companies.map((c) => (
-                    <DropdownMenuItem
-                      key={c.id}
-                      onClick={() => setCompanyId(c.id)}
-                    >
-                      {c.company_name}
+                  <DropdownMenuItem onClick={() => setVesselId("")}>
+                    Tanpa kapal
+                  </DropdownMenuItem>
+                  {vessels.map((v) => (
+                    <DropdownMenuItem key={v.id} onClick={() => setVesselId(v.id)}>
+                      {v.vessel_name}
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
             </Field>
-
-            <div className="flex flex-col gap-3.5 sm:flex-row">
-              <Field label="Nominal">
-                <div className="flex h-[42px] items-center rounded-[10px] border border-line bg-surface px-[13px] focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand-soft">
-                  <span className="mr-1.5 text-meta">Rp</span>
-                  <input
-                    inputMode="numeric"
-                    value={amount ? formatNumber(amount) : ""}
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/\D/g, "");
-                      setAmount(digits ? parseInt(digits, 10) : 0);
-                    }}
-                    placeholder="0"
-                    className="w-full bg-transparent text-[15px] font-bold tabnum text-ink outline-none placeholder:font-normal placeholder:text-meta"
-                  />
-                </div>
-              </Field>
-              <Field label="Kapal (opsional)">
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    className={cn(
-                      fieldSelect,
-                      vesselName ? "font-medium text-body" : "text-meta",
-                    )}
-                  >
-                    <span className="truncate">
-                      {vesselName || "Tanpa kapal"}
-                    </span>
-                    <ChevronDown className="size-4 flex-none text-meta" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="max-h-72 overflow-y-auto">
-                    <DropdownMenuItem onClick={() => setVesselId("")}>
-                      Tanpa kapal
-                    </DropdownMenuItem>
-                    {vessels.map((v) => (
-                      <DropdownMenuItem
-                        key={v.id}
-                        onClick={() => setVesselId(v.id)}
-                      >
-                        {v.vessel_name}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </Field>
-            </div>
-
-            <div>
-              <div className="mb-[7px] text-[12.5px] font-semibold text-muted-foreground">
-                Keperluan / Untuk Pembayaran
-              </div>
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Contoh: Jasa bongkar muat kargo…"
-                className="min-h-[76px] w-full resize-y rounded-[10px] border border-line bg-surface px-[13px] py-[11px] text-[13.5px] leading-[1.55] text-body outline-none focus:border-brand focus:ring-[3px] focus:ring-brand-soft placeholder:text-meta"
-              />
-            </div>
-
-            <div className="rounded-[10px] border border-dashed border-slate-300 bg-surface-2 px-3.5 py-3">
-              <div className="mb-[5px] text-[11.5px] font-bold uppercase tracking-[0.04em] text-meta">
-                Terbilang · otomatis
-              </div>
-              <div className="text-[13.5px] font-semibold italic text-navy">
-                {amountWords}
-              </div>
-            </div>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-[14px] border border-line bg-surface px-[22px] py-5">
-            <div>
-              <div className="text-[15px] font-bold text-ink">
-                Rekening &amp; Penandatangan
-              </div>
-              <div className="text-[12px] text-meta">
-                Tampil di footer kwitansi. Prefill dari Pengaturan — bisa diubah
-                khusus kwitansi ini.
-              </div>
+          <Field label="KEPERLUAN">
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Contoh: Jasa bongkar muat kargo…"
+              className="min-h-[62px] w-full resize-y border-b border-faint bg-transparent pb-3 text-[15px] leading-relaxed text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta"
+            />
+          </Field>
+
+          <div className="flex flex-col gap-5">
+            <div className="eyebrow text-[10.5px] tracking-[0.18em]">
+              REKENING &amp; PENANDATANGAN
             </div>
-            <Field label="Bank">
+            <Field label="BANK">
               <input
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
                 placeholder="Bank Central Asia (BCA)"
-                className={inputCls}
+                className={uInput}
               />
             </Field>
-            <div className="flex flex-col gap-3.5 sm:flex-row">
-              <Field label="Atas Nama">
+            <div className="flex flex-col gap-5 sm:flex-row sm:gap-6">
+              <Field label="ATAS NAMA">
                 <input
                   value={bankAccountName}
                   onChange={(e) => setBankAccountName(e.target.value)}
                   placeholder="Nama pemilik rekening"
-                  className={inputCls}
+                  className={uInput}
                 />
               </Field>
-              <Field label="No. Rekening">
+              <Field label="NO. REKENING">
                 <input
                   value={bankAccountNumber}
                   onChange={(e) => setBankAccountNumber(e.target.value)}
                   placeholder="0000000000"
-                  className={inputCls}
+                  className={uInput}
                 />
               </Field>
             </div>
-            <Field label="Nama Penandatangan">
+            <Field label="NAMA PENANDATANGAN">
               <input
                 value={signerName}
                 onChange={(e) => setSignerName(e.target.value)}
                 placeholder="Nama penandatangan"
-                className={inputCls}
+                className={uInput}
               />
             </Field>
+          </div>
+
+          <div className="border-y border-rule py-4">
+            <div className="eyebrow text-[10.5px] tracking-[0.16em]">
+              TERBILANG · DIHITUNG OTOMATIS
+            </div>
+            <div className="mt-2 text-[18px] font-bold italic leading-snug text-ink">
+              {amountWords}
+            </div>
           </div>
         </div>
 
         {/* Preview */}
-        <div className="flex w-full flex-col gap-3 lg:w-[500px] lg:flex-none">
-          <div className="flex items-center justify-between">
-            <div className="text-[13px] font-bold uppercase tracking-[0.04em] text-muted-foreground">
-              Preview PDF
+        <div className="flex w-full flex-col gap-3.5 px-5 py-6 md:w-[512px] md:flex-none md:px-8">
+          <div className="flex items-baseline justify-between">
+            <div className="eyebrow text-[10.5px] tracking-[0.18em]">
+              PREVIEW DOKUMEN
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-4 text-[11px] font-bold tracking-[0.1em]">
               <button
                 onClick={handleDownloadPdf}
                 disabled={pdfBusy}
-                className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-brand hover:bg-surface-2 disabled:opacity-60"
+                className="text-brand disabled:opacity-50"
               >
-                {pdfBusy && <Loader2 className="size-3.5 animate-spin" />}
-                Download PDF
+                {pdfBusy ? "…" : "PDF ↓"}
               </button>
-              <button
-                onClick={stub("Export Word")}
-                className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-body hover:bg-surface-2"
-              >
-                Word
+              <button onClick={stub} className="text-meta">
+                WORD ↓
               </button>
             </div>
           </div>
-          <KwitansiPaper
-            settings={settings}
-            data={{
-              number: initialNumber,
-              date,
-              companyName,
-              amount,
-              amountWords,
-              description,
-              vesselName,
-              bankName,
-              bankAccountName,
-              bankAccountNumber,
-              signerName,
-            }}
-          />
+          <KwitansiPaper settings={settings} data={pdfData} />
         </div>
+      </div>
+
+      {/* Mobile action bar (covers the tab bar on the create screen) */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t-2 border-ink bg-paper px-5 py-3 md:hidden">
+        <button
+          onClick={() => submit("Draft")}
+          disabled={pending}
+          className="text-[11.5px] font-bold tracking-[0.1em] text-meta disabled:opacity-50"
+        >
+          DRAFT
+        </button>
+        <button
+          onClick={() => submit("Lunas")}
+          disabled={pending}
+          className="flex-1 bg-brand py-3.5 text-center text-[12px] font-bold tracking-[0.1em] text-on-ink disabled:opacity-60"
+        >
+          GENERATE &amp; SIMPAN
+        </button>
       </div>
     </div>
   );

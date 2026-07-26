@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { Eye, Loader2, MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -24,10 +22,8 @@ import {
 } from "@/lib/pdf/actions";
 import type { Settings } from "@/lib/settings";
 import type { Receipt } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { deleteReceipt } from "@/app/(app)/kwitansi/actions";
-
-const box =
-  "flex size-[30px] items-center justify-center rounded-lg border border-line bg-surface hover:bg-surface-2 disabled:opacity-60";
 
 function toPaperData(r: Receipt): KwitansiPaperData {
   return {
@@ -45,14 +41,17 @@ function toPaperData(r: Receipt): KwitansiPaperData {
   };
 }
 
+const action = "text-[10.5px] font-bold tracking-[0.1em] disabled:opacity-40";
+
 export function RowActions({
   receipt,
   settings,
+  className,
 }: {
   receipt: Receipt;
   settings: Settings;
+  className?: string;
 }) {
-  const router = useRouter();
   const [busy, setBusy] = useState<null | "view" | "pdf">(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, startDelete] = useTransition();
@@ -61,32 +60,11 @@ export function RowActions({
     preloadPdf();
   }, []);
 
-  function handleDelete() {
-    startDelete(async () => {
-      const res = await deleteReceipt(receipt.id);
-      if (!res.ok) {
-        toast.error("Gagal menghapus", { description: res.error });
-        return;
-      }
-      toast.success("Kwitansi dihapus", {
-        description: res.demo
-          ? "Mode demo — tidak tersimpan."
-          : receipt.receipt_number,
-      });
-      setConfirmOpen(false);
-      router.refresh();
-    });
-  }
-
   async function handleView() {
-    // Open the tab synchronously so the browser keeps the user-gesture allowance.
     const win = window.open("", "_blank");
     setBusy("view");
     try {
-      const { url } = await buildKwitansiObjectUrl(
-        toPaperData(receipt),
-        settings,
-      );
+      const { url } = await buildKwitansiObjectUrl(toPaperData(receipt), settings);
       if (win) win.location.href = url;
       else window.location.href = url;
       setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -109,50 +87,39 @@ export function RowActions({
     }
   }
 
-  const soon = (action: string) =>
-    toast.info(action, {
-      description: `${action} untuk ${receipt.receipt_number} segera hadir.`,
+  function handleDelete() {
+    startDelete(async () => {
+      const res = await deleteReceipt(receipt.id);
+      if (!res.ok) {
+        toast.error("Gagal menghapus", { description: res.error });
+        return;
+      }
+      toast.success("Kwitansi dihapus", {
+        description: res.demo ? "Mode demo — tidak tersimpan." : receipt.receipt_number,
+      });
+      setConfirmOpen(false);
     });
+  }
+
+  const soon = (what: string) =>
+    toast.info(what, { description: `${what} untuk ${receipt.receipt_number} segera hadir.` });
 
   return (
-    <div className="flex justify-end gap-1.5">
-      <button
-        className={`${box} text-muted-foreground`}
-        title="Lihat PDF"
-        onClick={handleView}
-        disabled={busy !== null}
-      >
-        {busy === "view" ? (
-          <Loader2 className="size-[15px] animate-spin" />
-        ) : (
-          <Eye className="size-[15px]" />
-        )}
+    <div className={cn("flex items-center gap-3.5", className)}>
+      <button className={cn(action, "text-ink")} onClick={handleView} disabled={busy !== null}>
+        {busy === "view" ? "…" : "LIHAT"}
       </button>
-      <button
-        className={`${box} text-[11px] font-bold text-brand`}
-        title="Download PDF"
-        onClick={handleDownload}
-        disabled={busy !== null}
-      >
-        {busy === "pdf" ? (
-          <Loader2 className="size-[15px] animate-spin" />
-        ) : (
-          "PDF"
-        )}
+      <button className={cn(action, "text-brand")} onClick={handleDownload} disabled={busy !== null}>
+        {busy === "pdf" ? "…" : "PDF ↓"}
       </button>
       <DropdownMenu>
-        <DropdownMenuTrigger className={`${box} text-muted-foreground outline-none`}>
-          <MoreHorizontal className="size-4" />
+        <DropdownMenuTrigger className="text-[14px] leading-none text-meta outline-none">
+          ⋯
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-40">
           <DropdownMenuItem onClick={() => soon("Edit")}>Edit</DropdownMenuItem>
-          <DropdownMenuItem onClick={() => soon("Duplikat")}>
-            Duplikat
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => setConfirmOpen(true)}
-          >
+          <DropdownMenuItem onClick={() => soon("Duplikat")}>Duplikat</DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onClick={() => setConfirmOpen(true)}>
             Hapus
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -163,25 +130,24 @@ export function RowActions({
           <DialogHeader>
             <DialogTitle>Hapus kwitansi?</DialogTitle>
           </DialogHeader>
-          <p className="text-[13px] leading-relaxed text-muted-foreground">
+          <p className="text-[13px] leading-relaxed text-body">
             Yakin hapus kwitansi{" "}
             <b className="tabnum text-ink">{receipt.receipt_number}</b> (
             {receipt.company_name})? Tindakan ini tidak bisa dibatalkan.
           </p>
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-3">
             <button
               onClick={() => setConfirmOpen(false)}
-              className="rounded-[10px] border border-line px-4 py-2 text-[13px] font-semibold text-body hover:bg-surface-2"
+              className="px-4 py-2 text-[12px] font-bold tracking-[0.08em] text-meta hover:text-ink"
             >
-              Batal
+              BATAL
             </button>
             <button
               onClick={handleDelete}
               disabled={deleting}
-              className="flex items-center gap-2 rounded-[10px] bg-danger px-4 py-2 text-[13px] font-semibold text-white hover:bg-danger/90 disabled:opacity-60"
+              className="bg-brand px-4 py-2 text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-brand-strong disabled:opacity-60"
             >
-              {deleting && <Loader2 className="size-4 animate-spin" />}
-              Hapus
+              {deleting ? "MENGHAPUS…" : "HAPUS"}
             </button>
           </div>
         </DialogContent>
