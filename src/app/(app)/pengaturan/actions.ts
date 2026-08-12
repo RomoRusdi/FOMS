@@ -29,6 +29,8 @@ export async function updateSettings(
   const supabase = await createClient();
   const { error } = await supabase.from("app_settings").upsert({
     id: 1,
+    company_name: d.companyName,
+    company_address: d.companyAddress,
     city: d.city,
     bank_name: d.bankName,
     bank_account_name: d.bankAccountName,
@@ -42,6 +44,7 @@ export async function updateSettings(
   revalidatePath("/pengaturan");
   revalidatePath("/kwitansi");
   revalidatePath("/kwitansi/baru");
+  revalidatePath("/rd");
   revalidatePath("/dashboard");
   return { ok: true, demo: false };
 }

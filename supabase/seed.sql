@@ -61,3 +61,57 @@ values
    'Paket jasa bongkar muat penuh termasuk BBM dan operator.',
    21000000, 'Dua Puluh Satu Juta Rupiah', '2026-07-17', 'Lunas')
 on conflict (receipt_number) do nothing;
+
+-- Receiving / Delivery forms (modul R/D — CBU terminal) ---------------------
+-- Requires 0006_rd_forms.sql. Idempotent: forms via ON CONFLICT, lines guarded.
+insert into public.rd_forms
+  (form_number, form_type, receiving_info_from, receiving_info_at,
+   delivery_info_from, delivery_info_at, status, notes)
+values
+  ('RD/001/VIII/26', 'Receiving',
+   'PT Astra Daihatsu Motor', '2026-08-02 07:00+07',
+   '', null, 'Final',
+   'Bongkar CBU dari MV Hoegh Trove, blok yard C-3.'),
+  ('RD/002/VIII/26', 'Both',
+   'PT Toyota Astra Motor', '2026-08-05 06:30+07',
+   'PT Kamadjaja Logistics', '2026-08-06 08:00+07', 'Draft',
+   'Receiving unit CBU lalu delivery ke dealer via trailer.')
+on conflict (form_number) do nothing;
+
+do $$
+declare f1 uuid; f2 uuid;
+begin
+  select id into f1 from public.rd_forms where form_number = 'RD/001/VIII/26';
+  select id into f2 from public.rd_forms where form_number = 'RD/002/VIII/26';
+
+  -- Seed lines only once (rd_form_lines has no natural unique key).
+  if f1 is not null and not exists (
+    select 1 from public.rd_form_lines where form_id in (f1, f2)
+  ) then
+    insert into public.rd_form_lines
+      (form_id, section, sort_order, estimated_commence, actual_commence,
+       cargo_owner, party_in_charge, contact_person, contact_phone, contact_email,
+       qty, qty_unit, driver_cbu, operator_hh, yard_men, mechanical_equipment,
+       std_hours, realisation_hours)
+    values
+      -- RD/001 — Receiving (2 baris)
+      (f1, 'receiving', 0, '2026-08-02 07:00+07', '2026-08-02 07:25+07',
+       'PT Astra Daihatsu Motor', 'PT Agility International', 'Bpk. Rudi Hartono',
+       '0812-3456-7890', 'rudi.hartono@adm.co.id',
+       240, 'Unit', 6, 4, 8, 'Head truck, forklift 3 ton', 8, 9.5),
+      (f1, 'receiving', 1, '2026-08-02 13:00+07', '2026-08-02 13:10+07',
+       'PT Isuzu Astra Motor Indonesia', 'PT Kamadjaja Logistics', 'Ibu Wulan',
+       '0813-2211-0099', 'wulan@iami.co.id',
+       120, 'Unit', 4, 3, 6, 'Forklift 3 ton', 5, 5),
+      -- RD/002 — Receiving + Delivery
+      (f2, 'receiving', 0, '2026-08-05 06:30+07', '2026-08-05 07:15+07',
+       'PT Toyota Astra Motor', 'PT Yusen Logistics Indonesia', 'Bpk. Andi Pratama',
+       '0821-9988-7766', 'andi.pratama@tam.co.id',
+       320, 'Unit', 8, 5, 10, 'Head truck, side loader', 10, 13.5),
+      (f2, 'delivery', 0, '2026-08-06 08:00+07', null,
+       'PT Toyota Astra Motor', 'PT Kamadjaja Logistics', 'Bpk. Slamet',
+       '0856-1122-3344', 'slamet@kamadjaja.co.id',
+       320, 'Unit', 8, 4, 6, 'Car carrier trailer', 9, 0)
+    ;
+  end if;
+end $$;

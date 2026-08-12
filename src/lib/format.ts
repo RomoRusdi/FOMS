@@ -34,9 +34,35 @@ export function formatRupiahCompact(amount: number): string {
   return formatRupiah(n);
 }
 
+/** Hours in id-ID, up to 2 decimals: 9,5 · 10 · 0,25 */
+export function formatHours(v: number): string {
+  return new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(
+    v || 0,
+  );
+}
+
+/** Signed variance for display: "+1,5" · "−0,5" · "0" (U+2212 minus). */
+export function formatVariance(v: number): string {
+  const n = Number(v) || 0;
+  if (n === 0) return "0";
+  const body = formatHours(Math.abs(n));
+  return n > 0 ? `+${body}` : `−${body}`;
+}
+
 /** 22 Juli 2026 */
 export function formatDateLong(date: string | Date): string {
   return dayjs(date).format("D MMMM YYYY");
+}
+
+/** 8 Agu 2026 · 07.10 — compact date + time for R/D tables. */
+export function formatCommence(date: string | Date | null): string {
+  if (!date) return "—";
+  return dayjs(date).format("D MMM YYYY · HH.mm");
+}
+
+/** YYYY-MM-DDTHH:mm for <input type="datetime-local">. */
+export function toLocalDateTimeInput(date: string | Date = new Date()): string {
+  return dayjs(date).format("YYYY-MM-DDTHH:mm");
 }
 
 /** 22 Jul 2026 */

@@ -25,6 +25,8 @@ export async function getSettings(): Promise<Settings> {
   if (!data) return DEFAULT_SETTINGS;
 
   return {
+    companyName: pick(data.company_name, DEFAULT_SETTINGS.companyName),
+    companyAddress: pick(data.company_address, DEFAULT_SETTINGS.companyAddress),
     city: pick(data.city, DEFAULT_SETTINGS.city),
     bankName: pick(data.bank_name, DEFAULT_SETTINGS.bankName),
     bankAccountName: pick(data.bank_account_name, DEFAULT_SETTINGS.bankAccountName),

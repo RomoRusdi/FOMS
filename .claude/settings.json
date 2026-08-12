@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e ' *)",
+      "Bash(npx --no-install tsx --version)",
+      "Bash(command -v pdftoppm)",
+      "Bash(command -v magick)",
+      "Bash(command -v gswin64c)",
+      "Bash(command -v gs)",
+      "Bash(node raster.mjs)",
+      "Bash(awk '{print $5, $9}')"
+    ]
+  }
+}

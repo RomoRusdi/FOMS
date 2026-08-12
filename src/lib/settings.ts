@@ -1,6 +1,9 @@
 import { DEFAULT_RECEIPT_PATTERN } from "./receipt-number";
 
 export interface Settings {
+  /** Company identity (kop). Shown on the R/D Form PDF header. */
+  companyName: string;
+  companyAddress: string;
   /** City shown next to the date, e.g. "JAKARTA, 19 Juli 2026". */
   city: string;
   /** Payment instructions (footer block). */
@@ -20,6 +23,9 @@ export interface Settings {
 // NOTE: keep this free of real/personal data — it is committed to git.
 // Real values live in the DB (Pengaturan page) and per-kwitansi.
 export const DEFAULT_SETTINGS: Settings = {
+  // Generic demo identity — keep free of real/personal data (committed to git).
+  companyName: "PT Kecap",
+  companyAddress: "Jl. Kalimas Baru, Surabaya",
   city: "Jakarta",
   bankName: "",
   bankAccountName: "",

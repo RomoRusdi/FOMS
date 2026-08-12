@@ -28,10 +28,14 @@ const ROMAN = [
 
 export const DEFAULT_RECEIPT_PATTERN = "{seq3}/{roman}/{yy}";
 
-export function formatReceiptNumber(
+/**
+ * Generic sequence-number formatter shared by the kwitansi & R/D modules.
+ * Expands the {seq}/{seq3}/{roman}/{month}/{yy}/{yyyy} tokens for a pattern.
+ */
+export function formatNumberPattern(
   seq: number,
-  date: string | Date = new Date(),
-  pattern: string = DEFAULT_RECEIPT_PATTERN,
+  date: string | Date,
+  pattern: string,
 ): string {
   const d = new Date(date);
   const month = d.getMonth() + 1;
@@ -43,4 +47,12 @@ export function formatReceiptNumber(
     .replace(/\{month\}/g, String(month).padStart(2, "0"))
     .replace(/\{yyyy\}/g, String(year))
     .replace(/\{yy\}/g, String(year).slice(-2));
+}
+
+export function formatReceiptNumber(
+  seq: number,
+  date: string | Date = new Date(),
+  pattern: string = DEFAULT_RECEIPT_PATTERN,
+): string {
+  return formatNumberPattern(seq, date, pattern);
 }

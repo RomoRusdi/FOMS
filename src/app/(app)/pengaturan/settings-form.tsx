@@ -108,6 +108,22 @@ export function SettingsForm({ initial }: { initial: Settings }) {
       <div className="flex flex-1 flex-col md:flex-row">
         {/* Form */}
         <div className="flex flex-col gap-5 border-b border-rule px-5 py-6 md:flex-1 md:border-b-0 md:border-r md:px-8">
+          <Section title="IDENTITAS PERUSAHAAN">
+            <Field
+              label="NAMA PERUSAHAAN"
+              value={s.companyName}
+              onChange={(v) => set({ companyName: v })}
+              placeholder="PT. Anugrah Permata Samudra"
+              hint="Dipakai sebagai kop pada PDF R/D Form."
+            />
+            <Field
+              label="ALAMAT PERUSAHAAN"
+              value={s.companyAddress}
+              onChange={(v) => set({ companyAddress: v })}
+              placeholder="Jl. …, Kota"
+            />
+          </Section>
+
           <Section title="UMUM">
             <Field
               label="KOTA (TEMPAT & TANGGAL)"

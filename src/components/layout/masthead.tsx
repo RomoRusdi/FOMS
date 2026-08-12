@@ -16,6 +16,7 @@ import { useAppChrome } from "./app-chrome";
 const NAV = [
   { label: "DASHBOARD", href: "/dashboard" },
   { label: "KWITANSI", href: "/kwitansi" },
+  { label: "R/D", href: "/rd" },
   { label: "LAPORAN", href: "/laporan" },
   { label: "MASTER", href: "/master" },
 ];
@@ -49,6 +50,9 @@ function UserMenu() {
           <div className="text-[11px] text-meta">{userRole}</div>
         </div>
         <DropdownMenuSeparator />
+        <DropdownMenuItem className="md:hidden" onClick={() => router.push("/master")}>
+          Master Data
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => router.push("/pengaturan")}>
           Pengaturan
         </DropdownMenuItem>

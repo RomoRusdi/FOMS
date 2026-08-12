@@ -43,6 +43,62 @@ export interface Receipt {
   created_at: string;
 }
 
+/* Receiving / Delivery Form (modul R/D) --------------------------------- */
+
+export type RdFormType = "Receiving" | "Delivery" | "Both";
+export type RdSection = "receiving" | "delivery";
+export type RdStatus = "Draft" | "Final";
+export type QtyUnit = "Unit" | "Parts";
+
+export interface RdFormLine {
+  id: string;
+  form_id: string;
+  section: RdSection;
+  sort_order: number;
+  estimated_commence: string | null; // ISO timestamp
+  actual_commence: string | null; // ISO timestamp
+  cargo_owner: string;
+  party_in_charge: string;
+  contact_person: string;
+  contact_phone: string;
+  contact_email: string;
+  qty: number;
+  qty_unit: QtyUnit;
+  driver_cbu: number;
+  operator_hh: number;
+  yard_men: number;
+  mechanical_equipment: string;
+  std_hours: number;
+  realisation_hours: number;
+  /** Generated: realisation_hours − std_hours. */
+  variance_hours: number;
+  created_at: string;
+}
+
+export interface RdForm {
+  id: string;
+  form_number: string;
+  form_type: RdFormType;
+  receiving_info_from: string;
+  receiving_info_at: string | null;
+  delivery_info_from: string;
+  delivery_info_at: string | null;
+  status: RdStatus;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+  // Aggregates from rd_forms_view (0 when the form has no lines yet).
+  line_count: number;
+  total_qty: number;
+  total_std_hours: number;
+  total_realisation_hours: number;
+  total_variance_hours: number;
+  /** First line's cargo owner — a compact label for the list. */
+  primary_cargo_owner: string;
+  /** Populated only by getRdFormById (detail view). */
+  lines?: RdFormLine[];
+}
+
 export interface MonthlyPoint {
   /** Short month label, e.g. "Jul". */
   month: string;
