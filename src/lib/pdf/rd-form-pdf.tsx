@@ -1,5 +1,6 @@
 import {
   Document,
+  Image,
   Page,
   pdf,
   StyleSheet,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/format";
 import type { Settings } from "@/lib/settings";
 import type { RdForm, RdFormLine, RdSection } from "@/lib/types";
+import { COMPANY_LOGO } from "./company-logo";
 
 const INK = "#111827";
 
@@ -123,7 +125,16 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     paddingHorizontal: 22,
   },
-  kop: { alignItems: "center", borderBottomWidth: 1.5, borderBottomColor: INK, paddingBottom: 6 },
+  kop: {
+    position: "relative",
+    minHeight: 54,
+    alignItems: "center",
+    justifyContent: "center",
+    borderBottomWidth: 1.5,
+    borderBottomColor: INK,
+    paddingBottom: 6,
+  },
+  kopLogo: { position: "absolute", left: 6, top: 2, width: 50, height: 50 },
   kopName: { fontSize: 13, fontFamily: "Helvetica-Bold", letterSpacing: 0.5 },
   kopAddr: { fontSize: 8, marginTop: 2, color: "#374151" },
   title: { fontSize: 11, fontFamily: "Helvetica-Bold", textAlign: "center", marginTop: 10 },
@@ -289,6 +300,9 @@ function RdFormDocument({
     <Document title={`R/D Form ${form.form_number}`} creator="FOMS">
       <Page size="A4" orientation="landscape" style={styles.page}>
         <View style={styles.kop}>
+          {/* react-pdf Image is not an <img>; alt-text rule doesn't apply. */}
+          {/* eslint-disable-next-line jsx-a11y/alt-text */}
+          <Image style={styles.kopLogo} src={COMPANY_LOGO} />
           <Text style={styles.kopName}>
             {(settings.companyName || "—").toUpperCase()}
           </Text>
