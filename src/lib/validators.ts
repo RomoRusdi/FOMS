@@ -124,6 +124,57 @@ export const rdFormSchema = z
 
 export type RdFormInput = z.infer<typeof rdFormSchema>;
 
+/* Laporan Biaya Operasional (modul Laporan) ----------------------------- */
+
+export const opReportItemSchema = z.object({
+  description: z.string().trim().min(1, "Deskripsi wajib diisi"),
+  qty: z.number().nonnegative("Qty tidak boleh negatif").nullable().default(null),
+  unit: z.string().trim().default(""),
+  unit_price: z
+    .number()
+    .int()
+    .nonnegative("Harga tidak boleh negatif")
+    .nullable()
+    .default(null),
+  amount: z
+    .number({ message: "Jumlah wajib diisi" })
+    .int()
+    .nonnegative("Jumlah tidak boleh negatif")
+    .default(0),
+  sort_order: z.number().int().min(0).default(0),
+});
+
+export const opReportSectionSchema = z.object({
+  title: z.string().trim().min(1, "Nama seksi wajib diisi"),
+  subtotal_label: z.string().trim().default(""),
+  sort_order: z.number().int().min(0).default(0),
+  items: z.array(opReportItemSchema).default([]),
+});
+
+export const opReportSchema = z
+  .object({
+    company_name: z.string().trim().default(""),
+    period_label: z.string().trim().min(1, "Periode wajib diisi"),
+    title: z.string().trim().default("Laporan Biaya Operasional"),
+    notes: z.string().trim().default(""),
+    status: z.enum(["Draft", "Final"]).default("Draft"),
+    sections: z.array(opReportSectionSchema).default([]),
+  })
+  .superRefine((val, ctx) => {
+    const totalItems = val.sections.reduce((n, s) => n + s.items.length, 0);
+    if (val.status === "Final" && totalItems === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Tambahkan minimal 1 item sebelum finalkan",
+        path: ["sections"],
+      });
+    }
+  });
+
+export type OpReportItemInput = z.infer<typeof opReportItemSchema>;
+export type OpReportSectionInput = z.infer<typeof opReportSectionSchema>;
+export type OpReportInput = z.infer<typeof opReportSchema>;
+
 export const companySchema = z.object({
   company_name: z.string().trim().min(1, "Nama PT wajib diisi"),
   address: z.string().trim().default(""),

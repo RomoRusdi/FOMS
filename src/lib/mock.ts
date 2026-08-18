@@ -4,6 +4,9 @@ import type {
   DashboardData,
   MonthlyPoint,
   NamedTotal,
+  OpReport,
+  OpReportItem,
+  OpReportSection,
   RdForm,
   RdFormLine,
   RdSection,
@@ -289,6 +292,120 @@ export const MOCK_RD_FORMS: RdForm[] = [
         std_hours: 6,
         realisation_hours: 11, // meleset jauh +5
       }),
+    ],
+  ),
+];
+
+/* Laporan Biaya Operasional (modul Laporan) ----------------------------- */
+
+type ItemSeed = {
+  description: string;
+  amount: number;
+  qty?: number | null;
+  unit?: string;
+  unit_price?: number | null;
+};
+
+function opSection(
+  reportId: string,
+  order: number,
+  title: string,
+  subtotalLabel: string,
+  seeds: ItemSeed[],
+): OpReportSection {
+  const items: OpReportItem[] = seeds.map((s, i) => ({
+    id: `${reportId}-s${order}-i${i}`,
+    section_id: `${reportId}-s${order}`,
+    description: s.description,
+    qty: s.qty ?? null,
+    unit: s.unit ?? "",
+    unit_price: s.unit_price ?? null,
+    amount: s.amount,
+    sort_order: i,
+  }));
+  return {
+    id: `${reportId}-s${order}`,
+    report_id: reportId,
+    title,
+    subtotal_label: subtotalLabel,
+    sort_order: order,
+    items,
+  };
+}
+
+function opReport(
+  base: Pick<
+    OpReport,
+    "id" | "company_name" | "period_label" | "title" | "notes" | "status" | "created_at" | "updated_at"
+  >,
+  sections: OpReportSection[],
+): OpReport {
+  const items = sections.flatMap((s) => s.items);
+  return {
+    ...base,
+    grand_total: items.reduce((n, i) => n + i.amount, 0),
+    section_count: sections.length,
+    item_count: items.length,
+    sections,
+  };
+}
+
+export const MOCK_OP_REPORTS: OpReport[] = [
+  opReport(
+    {
+      id: "op1",
+      company_name: "PT FAZ",
+      period_label: "Juni 2026",
+      title: "Laporan Biaya Operasional",
+      notes: "Rekap biaya operasional forklift & perawatan unit.",
+      status: "Final",
+      created_at: "2026-06-30T08:00:00Z",
+      updated_at: "2026-06-30T15:30:00Z",
+    },
+    [
+      opSection("op1", 0, "BIAYA OPS FORKLIFT — DELIVERY JAP", "Delivery JAP", [
+        { description: "Forklift 15 ton — Sabtu 6 Jun 2026 — Operator", amount: 400_000 },
+        { description: "Forklift 15 ton — Sabtu 6 Jun 2026 — BBM", amount: 250_000 },
+        { description: "E-Toll", amount: 150_000 },
+        { description: "Forklift 10 ton — Cosmic Oak — Senin 8 Jun 2026 (2 shift) — Operator", qty: 2, unit: "Shift", amount: 600_000 },
+        { description: "Forklift 10 ton — Cosmic Oak — Senin 8 Jun 2026 (2 shift) — BBM", amount: 300_000 },
+        { description: "Forklift 15 ton — Cosmic Tiger — Senin 8 Jun 2026 (2 shift) — Operator", qty: 2, unit: "Shift", amount: 800_000 },
+        { description: "Forklift 15 ton — Cosmic Tiger — Senin 8 Jun 2026 (2 shift) — BBM", amount: 350_000 },
+        { description: "E-Toll", amount: 200_000 },
+      ]),
+      opSection("op1", 1, "BIAYA OPS FORKLIFT — KEGIATAN DI APS", "Kegiatan APS", [
+        { description: "Forklift 15 ton — NOCC Eukor — Jumat 29 Mei 2026 — Operator", amount: 400_000 },
+        { description: "Forklift 15 ton — NOCC Eukor — Jumat 29 Mei 2026 — BBM", amount: 250_000 },
+        { description: "Forklift 10 ton — NOCC Eukor — Jumat 29 Mei 2026 — Operator", amount: 300_000 },
+        { description: "Forklift 10 ton — MV Astral Ace V.429A — Minggu 31 Mei 2026 — Operator", amount: 300_000 },
+        { description: "E-Toll", amount: 150_000 },
+      ]),
+      opSection("op1", 2, "PEMBELIAN & PERBAIKAN UNIT DOLY B 9160 UIX", "Unit Doly B 9160 UIX", [
+        { description: "Ban Luar 1100 — Amora Ban (8 Jun 2026)", qty: 2, unit_price: 2_650_000, amount: 5_300_000 },
+        { description: "Bongkar Pasang Ban — Amora Ban", qty: 4, amount: 250_000 },
+        { description: "Ban Dalam — Amora Ban", qty: 2, amount: 400_000 },
+        { description: "Valve Hino 500", qty: 1, amount: 550_000 },
+        { description: "Jasa Montir", amount: 200_000 },
+      ]),
+    ],
+  ),
+  opReport(
+    {
+      id: "op2",
+      company_name: "PT FAZ",
+      period_label: "Mei 2026",
+      title: "Laporan Biaya Operasional",
+      notes: "",
+      status: "Draft",
+      created_at: "2026-05-31T09:00:00Z",
+      updated_at: "2026-05-31T09:00:00Z",
+    },
+    [
+      opSection("op2", 0, "BIAYA OPS FORKLIFT — KEGIATAN DI APS", "Kegiatan APS", [
+        { description: "Forklift 15 ton — World Spirit V.338 — Jumat 6 Jun 2026 — Operator", amount: 300_000 },
+        { description: "Forklift 15 ton — World Spirit V.338 — Jumat 6 Jun 2026 — BBM", amount: 250_000 },
+        { description: "E-Toll", amount: 150_000 },
+      ]),
     ],
   ),
 ];

@@ -99,6 +99,48 @@ export interface RdForm {
   lines?: RdFormLine[];
 }
 
+/* Laporan Biaya Operasional (modul Laporan) ----------------------------- */
+
+export type OpReportStatus = "Draft" | "Final";
+
+export interface OpReportItem {
+  id: string;
+  section_id: string;
+  description: string;
+  qty: number | null;
+  unit: string;
+  unit_price: number | null;
+  amount: number;
+  sort_order: number;
+}
+
+export interface OpReportSection {
+  id: string;
+  report_id: string;
+  title: string;
+  /** Label after "Subtotal ..." (defaults to a short form of title). */
+  subtotal_label: string;
+  sort_order: number;
+  items: OpReportItem[];
+}
+
+export interface OpReport {
+  id: string;
+  company_name: string;
+  period_label: string;
+  title: string;
+  notes: string;
+  status: OpReportStatus;
+  created_at: string;
+  updated_at: string;
+  // Aggregates from op_reports_view.
+  grand_total: number;
+  section_count: number;
+  item_count: number;
+  /** Populated only by getOpReportById (detail view). */
+  sections?: OpReportSection[];
+}
+
 export interface MonthlyPoint {
   /** Short month label, e.g. "Jul". */
   month: string;

@@ -34,11 +34,12 @@ export function MobileTabBar() {
   const pathname = usePathname();
   const active = (h: string) => pathname === h || pathname.startsWith(h + "/");
 
-  // FAB is contextual: within R/D it creates a form, elsewhere a kwitansi.
-  const inRd = active("/rd");
-  const fab = inRd
+  // FAB is contextual to the active section.
+  const fab = active("/rd")
     ? { href: "/rd/baru", label: "Buat form R/D" }
-    : { href: "/kwitansi/baru", label: "Buat kwitansi" };
+    : active("/laporan")
+      ? { href: "/laporan/baru", label: "Buat laporan biaya" }
+      : { href: "/kwitansi/baru", label: "Buat kwitansi" };
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 flex items-center bg-ink px-5 pb-6 pt-3 md:hidden">
