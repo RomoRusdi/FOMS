@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import { toast } from "sonner";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { formatVariance, toLocalDateTimeInput } from "@/lib/format";
@@ -8,9 +9,8 @@ import type { QtyUnit, RdSection } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { LineDraft } from "./rd-form-editor";
 
-const uInput =
-  "w-full border-b border-faint bg-transparent pb-2 text-[15px] text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta";
-const uLabel = "eyebrow text-[10px] tracking-[0.14em]";
+const uInput = "field";
+const uLabel = "eyebrow text-[11px] tracking-[0.09em] text-faint";
 
 /** Internal buffer: numeric text fields kept as strings for smooth typing. */
 interface Buf {
@@ -80,8 +80,8 @@ function seed(initial: LineDraft | null): Buf {
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-4 border-t border-rule pt-4">
-      <div className="eyebrow text-[10px] tracking-[0.18em]">{title}</div>
+    <div className="card flex flex-col gap-4 p-4">
+      <div className="eyebrow text-[12px] tracking-[0.09em]">{title}</div>
       {children}
     </div>
   );
@@ -100,12 +100,12 @@ function Stepper({
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
       <div className={uLabel}>{label}</div>
-      <div className="flex items-center gap-1 border-b border-faint pb-1">
+      <div className="field flex items-center gap-1 px-1 py-0">
         <button
           type="button"
           aria-label={`Kurangi ${label}`}
           onClick={() => set(value - 1)}
-          className="flex size-9 flex-none items-center justify-center text-[20px] font-light text-ink"
+          className="flex size-9 flex-none items-center justify-center rounded-md text-[20px] font-light text-meta transition-colors hover:bg-shell hover:text-ink"
         >
           −
         </button>
@@ -113,13 +113,13 @@ function Stepper({
           inputMode="numeric"
           value={value}
           onChange={(e) => set(parseInt(e.target.value.replace(/\D/g, ""), 10) || 0)}
-          className="w-full min-w-0 bg-transparent text-center text-[17px] font-bold tabnum text-ink outline-none"
+          className="w-full min-w-0 bg-transparent text-center text-[16px] font-bold tabnum text-ink outline-none"
         />
         <button
           type="button"
           aria-label={`Tambah ${label}`}
           onClick={() => set(value + 1)}
-          className="flex size-9 flex-none items-center justify-center text-[20px] font-light text-ink"
+          className="flex size-9 flex-none items-center justify-center rounded-md text-[20px] font-light text-meta transition-colors hover:bg-shell hover:text-ink"
         >
           +
         </button>
@@ -188,32 +188,34 @@ export function RdLineSheet({
       <SheetContent
         side="bottom"
         showCloseButton={false}
-        className="max-h-[90dvh] gap-0 rounded-none border-t-2 border-ink bg-paper p-0 text-ink"
+        className="max-h-[90dvh] gap-0 rounded-t-2xl border-t border-line bg-page p-0 text-ink"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b-2 border-ink px-5 py-4">
-          <div>
-            <div className="eyebrow text-[10px] tracking-[0.2em]">
-              {initial ? "UBAH BARIS" : "TAMBAH BARIS"} · {section === "delivery" ? "DELIVERY" : "RECEIVING"}
+        <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-4">
+          <div className="min-w-0">
+            <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+              {initial ? "Ubah baris" : "Tambah baris"} ·{" "}
+              {section === "delivery" ? "Delivery" : "Receiving"}
             </div>
-            <div className="mt-1 text-[20px] font-extrabold tracking-[-0.02em]">
+            <div className="mt-1 truncate text-[19px] font-bold tracking-[-0.02em]">
               Entri {b.cargo_owner.trim() || "baru"}
             </div>
           </div>
           <button
             onClick={() => onOpenChange(false)}
-            className="text-[11px] font-bold tracking-[0.1em] text-meta hover:text-ink"
+            aria-label="Tutup"
+            className="flex size-9 flex-none items-center justify-center rounded-lg text-meta transition-colors hover:bg-shell hover:text-ink"
           >
-            TUTUP
+            <X className="size-4.5" strokeWidth={2.2} />
           </button>
         </div>
 
         {/* Scrollable body */}
-        <div className="flex flex-col gap-5 overflow-y-auto px-5 py-5">
-          <Group title={`JADWAL · ${commenceLabel.toUpperCase()}`}>
-            <div className="flex flex-col gap-5 sm:flex-row">
+        <div className="flex flex-col gap-4 overflow-y-auto px-4 py-4 md:px-5">
+          <Group title={`Jadwal · ${commenceLabel}`}>
+            <div className="flex flex-col gap-4 sm:flex-row">
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <div className={uLabel}>ESTIMATED COMMENCE *</div>
+                <div className={uLabel}>Estimated commence *</div>
                 <input
                   type="datetime-local"
                   value={b.estimated_commence}
@@ -222,7 +224,7 @@ export function RdLineSheet({
                 />
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <div className={uLabel}>ACTUAL COMMENCE</div>
+                <div className={uLabel}>Actual commence</div>
                 <input
                   type="datetime-local"
                   value={b.actual_commence}
@@ -233,9 +235,9 @@ export function RdLineSheet({
             </div>
           </Group>
 
-          <Group title="PIHAK">
+          <Group title="Pihak">
             <div className="flex flex-col gap-1.5">
-              <div className={cn(uLabel, "text-brand")}>NOMINATED CARGO OWNER *</div>
+              <div className={cn(uLabel, "text-brand-strong")}>Nominated cargo owner *</div>
               <input
                 value={b.cargo_owner}
                 onChange={(e) => set({ cargo_owner: e.target.value })}
@@ -244,7 +246,7 @@ export function RdLineSheet({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <div className={uLabel}>PARTY IN CHARGE (FORWARDER/IMPORTIR/PPJK)</div>
+              <div className={uLabel}>Party in charge (forwarder/importir/PPJK)</div>
               <input
                 value={b.party_in_charge}
                 onChange={(e) => set({ party_in_charge: e.target.value })}
@@ -254,7 +256,7 @@ export function RdLineSheet({
             </div>
             <div className="flex flex-col gap-5 sm:flex-row">
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <div className={uLabel}>CONTACT PERSON</div>
+                <div className={uLabel}>Contact person</div>
                 <input
                   value={b.contact_person}
                   onChange={(e) => set({ contact_person: e.target.value })}
@@ -263,7 +265,7 @@ export function RdLineSheet({
                 />
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <div className={uLabel}>TELEPON</div>
+                <div className={uLabel}>Telepon</div>
                 <input
                   type="tel"
                   inputMode="tel"
@@ -275,7 +277,7 @@ export function RdLineSheet({
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <div className={uLabel}>EMAIL</div>
+              <div className={uLabel}>Email</div>
               <input
                 type="email"
                 inputMode="email"
@@ -287,30 +289,32 @@ export function RdLineSheet({
             </div>
           </Group>
 
-          <Group title="VOLUME & TENAGA">
+          <Group title="Volume & tenaga">
             <div className="flex items-end gap-4">
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <div className={uLabel}>QTY</div>
+                <div className={uLabel}>Qty</div>
                 <input
                   inputMode="decimal"
                   value={b.qty}
                   onChange={(e) => set({ qty: e.target.value })}
                   placeholder="0"
-                  className="w-full border-b border-faint bg-transparent pb-2 text-[22px] font-extrabold tabnum text-ink outline-none focus:border-b-2 focus:border-brand placeholder:font-normal placeholder:text-meta"
+                  className="field text-[20px] font-extrabold tabnum placeholder:font-normal"
                 />
               </div>
-              <div className="flex flex-none overflow-hidden border border-line">
+              <div className="flex h-[42px] flex-none overflow-hidden rounded-lg border border-control">
                 {(["Unit", "Parts"] as const).map((u) => (
                   <button
                     key={u}
                     type="button"
                     onClick={() => set({ qty_unit: u })}
                     className={cn(
-                      "px-3.5 py-2.5 text-[11px] font-bold tracking-[0.06em]",
-                      b.qty_unit === u ? "bg-ink text-on-ink" : "text-meta",
+                      "px-3.5 text-[12.5px] font-bold transition-colors",
+                      b.qty_unit === u
+                        ? "bg-ink text-on-ink"
+                        : "text-meta hover:bg-shell hover:text-ink",
                     )}
                   >
-                    {u.toUpperCase()}
+                    {u}
                   </button>
                 ))}
               </div>
@@ -321,7 +325,7 @@ export function RdLineSheet({
               <Stepper label="YARD MEN" value={b.yard_men} onChange={(n) => set({ yard_men: n })} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <div className={uLabel}>MECHANICAL EQUIPMENT</div>
+              <div className={uLabel}>Mechanical equipment</div>
               <input
                 value={b.mechanical_equipment}
                 onChange={(e) => set({ mechanical_equipment: e.target.value })}
@@ -331,34 +335,34 @@ export function RdLineSheet({
             </div>
           </Group>
 
-          <Group title="WAKTU KERJA (HR)">
+          <Group title="Waktu kerja (Hr)">
             <div className="flex items-end gap-4">
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <div className={uLabel}>STD (HR)</div>
+                <div className={uLabel}>STD (Hr)</div>
                 <input
                   inputMode="decimal"
                   value={b.std_hours}
                   onChange={(e) => set({ std_hours: e.target.value })}
                   placeholder="0"
-                  className="w-full border-b border-faint bg-transparent pb-2 text-[19px] font-bold tabnum text-ink outline-none focus:border-b-2 focus:border-brand placeholder:font-normal placeholder:text-meta"
+                  className="field text-[17px] font-bold tabnum placeholder:font-normal"
                 />
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <div className={uLabel}>REALISATION (HR)</div>
+                <div className={uLabel}>Realisation (Hr)</div>
                 <input
                   inputMode="decimal"
                   value={b.realisation_hours}
                   onChange={(e) => set({ realisation_hours: e.target.value })}
                   placeholder="0"
-                  className="w-full border-b border-faint bg-transparent pb-2 text-[19px] font-bold tabnum text-ink outline-none focus:border-b-2 focus:border-brand placeholder:font-normal placeholder:text-meta"
+                  className="field text-[17px] font-bold tabnum placeholder:font-normal"
                 />
               </div>
-              <div className="flex flex-none flex-col items-end gap-1.5 pb-2">
-                <div className={uLabel}>SELISIH</div>
+              <div className="flex flex-none flex-col items-end gap-1.5 pb-2.5">
+                <div className={uLabel}>Selisih</div>
                 <div
                   className={cn(
-                    "text-[19px] font-extrabold tabnum",
-                    variance > 0 ? "text-brand" : "text-meta",
+                    "text-[18px] font-extrabold tabnum",
+                    variance > 0 ? "text-brand-strong" : "text-meta",
                   )}
                 >
                   {formatVariance(variance)}
@@ -369,18 +373,15 @@ export function RdLineSheet({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center gap-4 border-t-2 border-ink px-5 py-3">
+        <div className="flex items-center gap-2.5 border-t border-line bg-surface px-5 pb-5 pt-3">
           <button
             onClick={() => onOpenChange(false)}
-            className="text-[11.5px] font-bold tracking-[0.1em] text-meta hover:text-ink"
+            className="btn btn-outline flex-none"
           >
-            BATAL
+            Batal
           </button>
-          <button
-            onClick={save}
-            className="flex-1 bg-brand py-3.5 text-center text-[12px] font-bold tracking-[0.1em] text-on-ink hover:bg-brand-strong"
-          >
-            {initial ? "PERBARUI BARIS" : "SIMPAN BARIS"}
+          <button onClick={save} className="btn btn-primary flex-1">
+            {initial ? "Perbarui baris" : "Simpan baris"}
           </button>
         </div>
       </SheetContent>

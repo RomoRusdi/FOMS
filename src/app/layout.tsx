@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { Inter, Public_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 // App-wide UI font.
-const appFont = Manrope({
+const appFont = Public_Sans({
   variable: "--font-sans-family",
   subsets: ["latin"],
   display: "swap",
@@ -40,7 +40,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#1a1a1a",
+  themeColor: "#0f172a",
 };
 
 export default function RootLayout({

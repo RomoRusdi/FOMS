@@ -1,57 +1,129 @@
 import Link from "next/link";
-import { Masthead } from "@/components/layout/masthead";
+import { Plus } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
 import { MonthlyBars } from "@/components/dashboard/monthly-bars";
 import { RankedBars } from "@/components/dashboard/ranked-bars";
 import { RecentReceipts } from "@/components/dashboard/recent-receipts";
 import { StatStrip } from "@/components/dashboard/stat-strip";
+import { Panel } from "@/components/panel";
 import { getDashboardData } from "@/lib/data/dashboard";
-import { yearOf } from "@/lib/format";
+import { formatDateFull, yearOf } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
-export const metadata = { title: "Dashboard · FOMS" };
+export const metadata = { title: "Beranda · FOMS" };
+
+const TASKS = [
+  {
+    href: "/kwitansi/baru",
+    title: "Buat kwitansi",
+    desc: "Nomor dan terbilang terisi otomatis. PDF siap dalam 3 langkah.",
+    primary: true,
+  },
+  {
+    href: "/rd/baru",
+    title: "Isi form R/D",
+    desc: "Catat receiving atau delivery di lapangan, langsung dari HP.",
+  },
+  {
+    href: "/laporan/baru",
+    title: "Susun laporan biaya",
+    desc: "Per seksi dan item, subtotal otomatis, export ke Excel.",
+  },
+];
+
+function TaskCard({
+  href,
+  title,
+  desc,
+  primary,
+}: {
+  href: string;
+  title: string;
+  desc: string;
+  primary?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "card flex flex-col gap-2 border-l-4 p-5 transition-shadow hover:shadow-[0_6px_18px_-8px_rgba(15,23,42,0.25)]",
+        primary ? "border-l-brand" : "border-l-ink",
+      )}
+    >
+      <div className="text-[16.5px] font-bold tracking-[-0.015em] text-ink md:text-[17px]">
+        {title}
+      </div>
+      <p className="text-[13.5px] leading-relaxed text-meta">{desc}</p>
+      <span
+        className={cn(
+          "btn mt-1.5 h-[38px] w-full",
+          primary ? "btn-primary" : "btn-outline",
+        )}
+      >
+        Mulai
+      </span>
+    </Link>
+  );
+}
 
 export default async function DashboardPage() {
   const data = await getDashboardData();
   const year = yearOf(data.updatedAt);
+  const today = formatDateFull(new Date());
 
   return (
     <div className="flex flex-col">
-      <Masthead
-        eyebrow="PT KECAP · FINANCIAL OPERATION"
-        title="Ringkasan Operasional"
+      <PageHeader
+        title="Beranda"
+        subtitle={today.charAt(0).toUpperCase() + today.slice(1)}
         actions={
-          <Link
-            href="/kwitansi/baru"
-            className="bg-ink px-[18px] py-[11px] text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-ink/90"
-          >
-            + KWITANSI BARU
+          <Link href="/kwitansi/baru" className="btn btn-primary">
+            <Plus className="size-4" strokeWidth={2.4} />
+            Kwitansi baru
           </Link>
         }
       />
 
-      <StatStrip stats={data.stats} />
-
-      <section className="border-b border-rule px-5 py-6 md:px-[34px]">
-        <div className="mb-4 flex items-baseline justify-between gap-3">
-          <h2 className="text-[17px] font-extrabold tracking-[-0.02em] text-ink md:text-[19px]">
-            Pengeluaran per Bulan
+      <div className="flex flex-col gap-4 p-5 md:gap-[18px] md:p-8">
+        <section>
+          <h2 className="eyebrow mb-3 text-[12px] tracking-[0.09em] md:text-[13px]">
+            Mau buat apa hari ini?
           </h2>
-          <div className="eyebrow text-[10px] tracking-[0.14em] md:text-[11px]">
-            DALAM JUTA RUPIAH · {year}
+          <div className="grid gap-4 md:grid-cols-3 md:gap-[18px]">
+            {TASKS.map((t) => (
+              <TaskCard key={t.href} {...t} />
+            ))}
           </div>
-        </div>
-        <MonthlyBars data={data.monthly} />
-      </section>
+        </section>
 
-      <div className="flex flex-col md:flex-row">
-        <section className="border-b border-rule px-5 py-6 md:flex-1 md:border-b-0 md:border-r md:px-[34px]">
-          <h2 className="mb-4 text-[17px] font-extrabold tracking-[-0.02em] text-ink">
-            Per Perusahaan
-          </h2>
-          <RankedBars data={data.perCompany} />
-        </section>
-        <section className="px-5 py-6 md:flex-[1.25] md:px-[34px]">
-          <RecentReceipts receipts={data.recentReceipts} />
-        </section>
+        <StatStrip stats={data.stats} year={year} />
+
+        <Panel
+          title="Pengeluaran per Bulan"
+          meta={`Dalam juta rupiah · ${year}`}
+        >
+          <MonthlyBars data={data.monthly} />
+        </Panel>
+
+        <div className="grid gap-4 md:grid-cols-2 md:gap-[18px]">
+          <Panel title="Per Perusahaan">
+            <RankedBars data={data.perCompany} />
+          </Panel>
+
+          <Panel
+            title="Kwitansi Terbaru"
+            action={
+              <Link
+                href="/kwitansi"
+                className="flex-none text-[13px] font-bold text-ink transition-colors hover:text-brand-strong"
+              >
+                Lihat semua →
+              </Link>
+            }
+          >
+            <RecentReceipts receipts={data.recentReceipts} />
+          </Panel>
+        </div>
       </div>
     </div>
   );

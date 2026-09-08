@@ -9,8 +9,9 @@ function qtyUnit(it: OpReportItem): string {
 const subtotalOf = (s: OpReportSection) =>
   s.items.reduce((n, i) => n + i.amount, 0);
 
-const COLS = "grid grid-cols-[34px_1fr_96px_120px_130px] gap-3";
+const COLS = "grid grid-cols-[44px_minmax(0,1fr)_110px_150px_160px] gap-3";
 
+/** Laporan biaya: seksi → item → subtotal, closed by the grand-total bar. */
 export function OpReportTable({ report }: { report: OpReport }) {
   const sections = [...(report.sections ?? [])].sort(
     (a, b) => a.sort_order - b.sort_order,
@@ -18,16 +19,16 @@ export function OpReportTable({ report }: { report: OpReport }) {
   const grandTotal = sections.reduce((n, s) => n + subtotalOf(s), 0);
 
   return (
-    <div className="min-w-0">
-      {/* Desktop header */}
+    <div className="card min-w-0 overflow-hidden">
+      {/* Desktop column header */}
       <div
-        className={`${COLS} eyebrow hidden border-b-2 border-ink py-2.5 text-[10.5px] tracking-[0.16em] md:grid`}
+        className={`${COLS} eyebrow hidden border-b border-line bg-shell px-[22px] py-3 text-[11.5px] md:grid`}
       >
-        <div>NO</div>
-        <div>DESKRIPSI</div>
-        <div className="text-center">QTY / SATUAN</div>
-        <div className="text-right">HARGA SATUAN</div>
-        <div className="text-right">JUMLAH</div>
+        <div>No</div>
+        <div>Deskripsi</div>
+        <div className="text-center">Qty</div>
+        <div className="text-right">Harga satuan</div>
+        <div className="text-right">Jumlah</div>
       </div>
 
       {sections.map((s) => {
@@ -35,34 +36,46 @@ export function OpReportTable({ report }: { report: OpReport }) {
         return (
           <div key={s.id}>
             {/* Section banner */}
-            <div className="mt-4 bg-ink px-3 py-2 text-[11px] font-bold uppercase tracking-[0.08em] text-on-ink first:mt-0">
+            <div className="border-l-4 border-brand bg-surface-2 px-4 py-3 text-[12px] font-extrabold uppercase leading-snug tracking-[0.06em] text-ink md:px-[22px] md:text-[12.5px]">
               {s.title || "Seksi"}
             </div>
 
             {/* Desktop rows */}
             <div className="hidden md:block">
               {items.map((it, i) => (
-                <div key={it.id} className={`${COLS} border-b border-rule py-2.5`}>
-                  <div className="text-[12px] font-bold tabnum text-faint">
+                <div
+                  key={it.id}
+                  className={`${COLS} border-b border-hairline px-[22px] py-2.5`}
+                >
+                  <div className="text-[12.5px] font-bold tabnum text-faint">
                     {i + 1}
                   </div>
-                  <div className="text-[13.5px] text-ink">{it.description}</div>
+                  <div className="text-[13.5px] leading-snug text-ink">
+                    {it.description}
+                  </div>
                   <div className="text-center text-[13px] tabnum text-body">
-                    {qtyUnit(it)}
+                    {it.qty != null ? qtyUnit(it) : <span className="text-faint">—</span>}
                   </div>
                   <div className="text-right text-[13px] tabnum text-body">
-                    {it.unit_price != null ? formatRupiah(it.unit_price) : "—"}
+                    {it.unit_price != null ? (
+                      formatRupiah(it.unit_price)
+                    ) : (
+                      <span className="text-faint">—</span>
+                    )}
                   </div>
                   <div className="text-right text-[13.5px] font-bold tabnum text-ink">
                     {formatRupiah(it.amount)}
                   </div>
                 </div>
               ))}
-              <div className={`${COLS} border-b-2 border-ink bg-surface-2 py-2.5`}>
-                <div className="col-span-4 text-right text-[12px] font-bold uppercase tracking-[0.08em] text-ink">
+              <div
+                className={`${COLS} border-b border-line bg-shell px-[22px] py-3`}
+              >
+                <div />
+                <div className="col-span-3 text-right text-[12.5px] font-bold uppercase tracking-[0.05em] text-ink">
                   Subtotal {s.subtotal_label || s.title}
                 </div>
-                <div className="text-right text-[14px] font-extrabold tabnum text-ink">
+                <div className="text-right text-[14.5px] font-extrabold tabnum text-ink">
                   {formatRupiah(subtotalOf(s))}
                 </div>
               </div>
@@ -71,30 +84,32 @@ export function OpReportTable({ report }: { report: OpReport }) {
             {/* Mobile rows */}
             <div className="md:hidden">
               {items.map((it, i) => (
-                <div key={it.id} className="border-b border-rule py-2.5">
-                  <div className="flex items-start gap-2">
-                    <span className="text-[11px] font-bold tabnum text-faint">
-                      {i + 1}
-                    </span>
-                    <span className="flex-1 text-[13.5px] leading-snug text-ink">
-                      {it.description}
-                    </span>
-                    <span className="text-[13.5px] font-bold tabnum text-ink">
-                      {formatRupiah(it.amount)}
-                    </span>
-                  </div>
-                  {(it.qty != null || it.unit_price != null) && (
-                    <div className="mt-1 pl-5 text-[11.5px] tabnum text-meta">
-                      {qtyUnit(it)}
-                      {it.unit_price != null
-                        ? ` · @ ${formatRupiah(it.unit_price)}`
-                        : ""}
-                    </div>
-                  )}
+                <div
+                  key={it.id}
+                  className="flex gap-2.5 border-b border-hairline px-4 py-2.5"
+                >
+                  <span className="text-[11px] font-bold tabnum text-faint">
+                    {i + 1}
+                  </span>
+                  <span className="flex-1 text-[13px] leading-snug text-ink">
+                    {it.description}
+                    {(it.qty != null || it.unit_price != null) && (
+                      <span className="text-meta">
+                        {" · "}
+                        {qtyUnit(it)}
+                        {it.unit_price != null
+                          ? ` @ ${formatRupiah(it.unit_price)}`
+                          : ""}
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-[13px] font-bold tabnum text-ink">
+                    {formatRupiah(it.amount)}
+                  </span>
                 </div>
               ))}
-              <div className="flex items-baseline justify-between border-b-2 border-ink bg-surface-2 px-1 py-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink">
+              <div className="flex items-baseline justify-between gap-3 border-b border-line bg-shell px-4 py-3">
+                <span className="text-[11.5px] font-bold uppercase tracking-[0.05em] text-ink">
                   Subtotal {s.subtotal_label || s.title}
                 </span>
                 <span className="text-[14px] font-extrabold tabnum text-ink">
@@ -107,11 +122,11 @@ export function OpReportTable({ report }: { report: OpReport }) {
       })}
 
       {/* Grand total */}
-      <div className="mt-5 flex items-center justify-between bg-ink px-4 py-3.5">
-        <span className="text-[12px] font-bold uppercase tracking-[0.1em] text-on-ink">
-          Total Biaya Operasional
+      <div className="flex items-center justify-between gap-3 bg-ink px-4 py-4 md:px-[22px]">
+        <span className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-on-ink md:text-[13px]">
+          Total biaya operasional
         </span>
-        <span className="text-[20px] font-extrabold tabnum text-on-ink">
+        <span className="text-[20px] font-extrabold tabnum tracking-[-0.02em] text-on-ink md:text-[22px]">
           {formatRupiah(grandTotal)}
         </span>
       </div>

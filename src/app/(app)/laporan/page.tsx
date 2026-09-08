@@ -1,17 +1,24 @@
 import Link from "next/link";
-import { Masthead } from "@/components/layout/masthead";
+import { Plus } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
 import { Pagination } from "@/components/kwitansi/pagination";
 import { OpExcelButtons } from "@/components/laporan/op-excel-buttons";
 import { OpFilters } from "@/components/laporan/op-filters";
 import { RdStatusBadge } from "@/components/rd/rd-status-badge";
 import { getOpReports } from "@/lib/data/op-reports";
-import { formatDateShort, formatNumber, formatRupiah, formatRupiahCompact } from "@/lib/format";
+import {
+  formatDateShort,
+  formatNumber,
+  formatRupiah,
+  formatRupiahCompact,
+} from "@/lib/format";
 import type { OpReportStatus } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Laporan Biaya Operasional · FOMS" };
 
 const COLS =
-  "grid grid-cols-[36px_1.2fr_1fr_120px_88px_156px] items-center gap-3";
+  "grid grid-cols-[44px_minmax(0,1.15fr)_minmax(0,1fr)_170px_92px_216px] items-center gap-3";
 
 function first(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;
@@ -42,6 +49,7 @@ export default async function LaporanPage({
   });
 
   const sumTotal = rows.reduce((n, r) => n + r.grand_total, 0);
+  const draftCount = rows.filter((r) => r.status === "Draft").length;
 
   const params: Record<string, string> = {};
   if (q) params.q = q;
@@ -53,111 +61,149 @@ export default async function LaporanPage({
 
   return (
     <div className="flex flex-col">
-      <Masthead
-        eyebrow={`${formatNumber(total)} LAPORAN · ${formatRupiahCompact(sumTotal)} DI HALAMAN INI`}
+      <PageHeader
         title="Laporan Biaya"
+        subtitle={`${formatNumber(total)} laporan · ${formatRupiahCompact(sumTotal)} di halaman ini${
+          draftCount ? ` · ${draftCount} masih draft` : ""
+        }`}
         actions={
-          <Link
-            href="/laporan/baru"
-            className="bg-ink px-[18px] py-[11px] text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-ink/90"
-          >
-            + LAPORAN BARU
+          <Link href="/laporan/baru" className="btn btn-primary">
+            <Plus className="size-4" strokeWidth={2.4} />
+            Laporan baru
           </Link>
         }
       />
 
-      <OpFilters year={filterYear} />
+      <div className="flex flex-col gap-4 p-5 md:gap-[18px] md:p-8">
+        <OpFilters year={filterYear} />
 
-      <div className="px-5 md:px-[34px]">
         {rows.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 py-20 text-center">
+          <div className="card flex flex-col items-center gap-3 px-6 py-16 text-center">
             <div className="text-[15px] font-bold text-ink">
               Belum ada laporan biaya operasional.
             </div>
-            <p className="max-w-xs text-[13px] leading-relaxed text-meta">
-              Susun laporan per periode dengan seksi & item, lalu export ke Excel
-              dalam sekali klik.
+            <p className="max-w-sm text-[13.5px] leading-relaxed text-meta">
+              Susun laporan per periode dengan seksi &amp; item, lalu export ke
+              Excel dalam sekali klik.
             </p>
-            <Link
-              href="/laporan/baru"
-              className="bg-brand px-5 py-3 text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-brand-strong"
-            >
-              + BUAT LAPORAN PERTAMA
+            <Link href="/laporan/baru" className="btn btn-accent mt-1">
+              <Plus className="size-4" strokeWidth={2.4} />
+              Buat laporan pertama
             </Link>
           </div>
         ) : (
           <>
             {/* Desktop table */}
-            <div className="hidden md:block">
+            <div className="card hidden overflow-hidden md:block">
               <div
-                className={`${COLS} eyebrow border-b border-t-2 border-ink py-2.5 text-[10.5px] tracking-[0.16em]`}
+                className={`${COLS} eyebrow border-b border-line bg-shell px-[22px] py-3 text-[11.5px]`}
               >
-                <div>NO</div>
-                <div>PERIODE</div>
-                <div>PERUSAHAAN</div>
-                <div className="text-right">TOTAL</div>
-                <div className="text-right">STATUS</div>
-                <div className="text-right">AKSI</div>
+                <div>No</div>
+                <div>Periode</div>
+                <div>Perusahaan</div>
+                <div className="text-right">Total biaya</div>
+                <div className="text-right">Status</div>
+                <div className="text-right">Aksi</div>
               </div>
               {rows.map((r, i) => (
-                <div key={r.id} className={`${COLS} border-b border-rule py-[15px]`}>
-                  <div className="text-[12px] font-bold tabnum text-faint">
+                <div
+                  key={r.id}
+                  className={cn(
+                    `${COLS} border-b border-hairline px-[22px] py-4 last:border-b-0`,
+                    r.status === "Draft" ? "bg-brand-tint" : "hover:bg-shell/70",
+                  )}
+                >
+                  <div className="text-[13px] font-bold tabnum text-faint">
                     {(page - 1) * pageSize + i + 1}
                   </div>
-                  <Link href={`/laporan/${r.id}`} className="min-w-0 group">
-                    <div className="truncate text-[14px] font-extrabold text-ink group-hover:text-brand">
+                  <Link href={`/laporan/${r.id}`} className="group min-w-0">
+                    <div className="truncate text-[14.5px] font-bold text-ink group-hover:text-brand-strong">
                       {r.period_label || "—"}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-meta">
+                    <div
+                      className={cn(
+                        "mt-0.5 truncate text-[12.5px]",
+                        r.status === "Draft"
+                          ? "font-semibold text-brand-strong"
+                          : "text-meta",
+                      )}
+                    >
                       {r.section_count} seksi · {r.item_count} item ·{" "}
-                      {formatDateShort(r.created_at)}
+                      {r.status === "Draft"
+                        ? "belum difinalkan"
+                        : `dibuat ${formatDateShort(r.created_at)}`}
                     </div>
                   </Link>
-                  <Link href={`/laporan/${r.id}`} className="min-w-0 truncate text-[14px] text-ink">
+                  <Link
+                    href={`/laporan/${r.id}`}
+                    className="min-w-0 truncate text-[14.5px] text-ink"
+                  >
                     {r.company_name || "—"}
                   </Link>
-                  <div className="text-right text-[15px] font-extrabold tabnum text-ink">
+                  <div className="text-right text-[15px] font-bold tabnum text-ink">
                     {formatRupiah(r.grand_total)}
                   </div>
-                  <div className="text-right">
+                  <div className="flex justify-end">
                     <RdStatusBadge status={r.status} />
                   </div>
-                  <OpExcelButtons reportId={r.id} className="justify-end" />
+                  <div className="flex justify-end gap-2">
+                    {r.status === "Draft" ? (
+                      <Link
+                        href={`/laporan/${r.id}/edit`}
+                        className="btn btn-sm btn-primary"
+                      >
+                        Lanjutkan
+                      </Link>
+                    ) : (
+                      <OpExcelButtons reportId={r.id} />
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
 
             {/* Mobile cards */}
-            <div className="md:hidden">
+            <div className="flex flex-col gap-3 md:hidden">
               {rows.map((r) => (
-                <div key={r.id} className="border-b border-rule py-4">
-                  <Link href={`/laporan/${r.id}`} className="block">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-[13px] font-extrabold text-ink">
+                <div
+                  key={r.id}
+                  className={cn(
+                    "card flex flex-col gap-2 p-4",
+                    r.status === "Draft" && "border-brand-border bg-brand-tint",
+                  )}
+                >
+                  <Link href={`/laporan/${r.id}`} className="flex flex-col gap-1.5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-[16px] font-bold tracking-[-0.015em] text-ink">
                         {r.period_label || "—"}
                       </span>
-                      <RdStatusBadge status={r.status} />
+                      <RdStatusBadge status={r.status} className="ml-auto" />
                     </div>
-                    <div className="mt-1 text-[16px] font-bold leading-tight tracking-[-0.015em] text-ink">
-                      {r.company_name || "—"}
+                    <div
+                      className={cn(
+                        "text-[12px]",
+                        r.status === "Draft"
+                          ? "font-semibold text-brand-strong"
+                          : "text-meta",
+                      )}
+                    >
+                      {r.company_name || "—"} · {r.section_count} seksi ·{" "}
+                      {r.item_count} item
                     </div>
-                    <div className="mt-1 text-[11.5px] text-meta">
-                      {r.section_count} seksi · {r.item_count} item ·{" "}
-                      {formatDateShort(r.created_at)}
-                    </div>
-                    <div className="mt-2 text-[22px] font-extrabold tabnum tracking-[-0.03em] text-ink">
+                    <div className="mt-1 text-[22px] font-extrabold tabnum tracking-[-0.03em] text-ink">
                       {formatRupiah(r.grand_total)}
                     </div>
                   </Link>
-                  <div className="mt-3 flex items-center gap-4">
+                  {r.status === "Draft" ? (
                     <Link
-                      href={`/laporan/${r.id}`}
-                      className="text-[11px] font-bold tracking-[0.1em] text-ink"
+                      href={`/laporan/${r.id}/edit`}
+                      className="btn btn-primary btn-block mt-1"
                     >
-                      DETAIL
+                      Lanjutkan susun laporan
                     </Link>
-                    <OpExcelButtons reportId={r.id} />
-                  </div>
+                  ) : (
+                    <OpExcelButtons reportId={r.id} className="mt-1 [&>*]:flex-1" />
+                  )}
                 </div>
               ))}
             </div>
@@ -171,6 +217,7 @@ export default async function LaporanPage({
             total={total}
             params={params}
             basePath="/laporan"
+            noun="laporan"
           />
         )}
       </div>

@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /** Floating "folder" loader (adapted from Uiverse.io by TheAbieza),
- *  recolored to the editorial paper/ink + vermillion theme. */
+ *  recolored to the Terpandu slate + amber theme. */
 export function Loader({
   label = "Memuat…",
   className,
@@ -12,11 +12,11 @@ export function Loader({
   return (
     <div className={cn("flex w-fit flex-col items-center", className)}>
       <div className="animate-folder-float mx-auto w-min">
-        <div className="h-3 w-[60px] bg-brand" />
-        <div className="h-[70px] w-[100px] bg-[#e5ded1] shadow-[5px_5px_0_0_#1a1a1a]" />
+        <div className="h-3 w-[60px] rounded-t-[4px] bg-brand" />
+        <div className="h-[70px] w-[100px] rounded-b-[6px] rounded-tr-[6px] bg-surface-2 shadow-[5px_5px_0_0_#0f172a]" />
       </div>
       {label && (
-        <div className="mt-4 text-center text-[11px] font-bold uppercase tracking-[0.14em] text-meta">
+        <div className="mt-5 text-center text-[12px] font-semibold text-meta">
           {label}
         </div>
       )}

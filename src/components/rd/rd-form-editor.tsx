@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
-import { Masthead } from "@/components/layout/masthead";
+import { PageHeader } from "@/components/layout/page-header";
 import { RdLinesTable } from "@/components/rd/rd-lines-table";
 import { RdLineSheet } from "@/components/rd/rd-line-sheet";
 import {
@@ -54,8 +55,7 @@ const TYPES: { value: RdFormType; label: string }[] = [
   { value: "Both", label: "Keduanya" },
 ];
 
-const uInput =
-  "w-full border-b border-faint bg-transparent pb-2 text-[15px] text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta";
+const uInput = "field";
 
 function toPreview(lines: LineDraft[]): RdFormLine[] {
   return lines.map((l, i) => ({
@@ -247,42 +247,52 @@ export function RdFormEditor({
 
   return (
     <div className="flex min-h-full flex-col pb-24 md:pb-0">
-      <Masthead
-        eyebrow={mode === "edit" ? `R/D · UBAH · ${initialNumber}` : "R/D · BARU"}
-        title={mode === "edit" ? "Ubah Form" : "Buat Form R/D"}
+      <PageHeader
+        back={{ href: "/rd", label: "Semua form R/D" }}
+        title={mode === "edit" ? "Ubah Form R/D" : "Buat Form R/D"}
+        subtitle={
+          <span className="tabnum">
+            {initialNumber} · {lines.length} baris
+          </span>
+        }
+        desktopActionsOnly
         actions={
           <>
             <button
               onClick={() => submit("Draft")}
               disabled={pending}
-              className="text-[12px] font-bold tracking-[0.1em] text-meta hover:text-ink disabled:opacity-50"
+              className="btn btn-outline"
             >
-              SIMPAN DRAFT
+              Simpan draft
             </button>
             <button
               onClick={() => submit("Final")}
               disabled={pending}
-              className="bg-brand px-5 py-3 text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-brand-strong disabled:opacity-60"
+              className="btn btn-primary"
             >
-              FINALKAN
+              Finalkan
             </button>
           </>
         }
       />
 
-      <div className="flex flex-col gap-7 px-5 py-6 md:px-[34px]">
+      <div className="flex flex-col gap-4 p-5 md:gap-[18px] md:p-8">
         {/* Type + number */}
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-col gap-2.5">
-            <div className="eyebrow text-[10.5px] tracking-[0.18em]">JENIS FORM</div>
-            <div className="flex overflow-hidden border border-ink">
+        <div className="card flex flex-col gap-5 p-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-2">
+            <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+              Jenis form
+            </div>
+            <div className="flex overflow-hidden rounded-lg border border-control">
               {TYPES.map((t) => (
                 <button
                   key={t.value}
                   onClick={() => setFormType(t.value)}
                   className={cn(
-                    "px-4 py-2.5 text-[12px] font-bold tracking-[0.04em]",
-                    formType === t.value ? "bg-ink text-on-ink" : "text-meta hover:text-ink",
+                    "px-4 py-2.5 text-[13px] font-bold transition-colors",
+                    formType === t.value
+                      ? "bg-ink text-on-ink"
+                      : "text-meta hover:bg-shell hover:text-ink",
                   )}
                 >
                   {t.label}
@@ -290,23 +300,23 @@ export function RdFormEditor({
               ))}
             </div>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <div className="eyebrow text-[10.5px] tracking-[0.14em]">NOMOR FORM</div>
-            <div className="flex items-baseline gap-3 border-b-2 border-ink pb-1.5">
-              <span className="text-[19px] font-extrabold tabnum text-ink">
+          <div className="flex flex-col gap-2">
+            <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+              Nomor form
+            </div>
+            <div className="flex items-baseline gap-3">
+              <span className="text-[19px] font-bold tabnum text-ink">
                 {initialNumber}
               </span>
-              <span className="text-[9.5px] font-extrabold tracking-[0.12em] text-brand">
-                OTOMATIS
-              </span>
+              <span className="chip chip-amber">Otomatis</span>
             </div>
           </div>
         </div>
 
         {needReceiving && (
           <Section
-            title="RECEIVING"
-            infoLabel="RECEIVING INFO FROM"
+            title="Receiving"
+            infoLabel="Receiving info from"
             infoFrom={receivingInfoFrom}
             onInfoFrom={setReceivingInfoFrom}
             infoAt={receivingInfoAt}
@@ -321,8 +331,8 @@ export function RdFormEditor({
 
         {needDelivery && (
           <Section
-            title="DELIVERY"
-            infoLabel="DELIVERY INFO FROM"
+            title="Delivery"
+            infoLabel="Delivery info from"
             infoFrom={deliveryInfoFrom}
             onInfoFrom={setDeliveryInfoFrom}
             infoAt={deliveryInfoAt}
@@ -336,21 +346,23 @@ export function RdFormEditor({
         )}
 
         {/* Notes */}
-        <div className="flex flex-col gap-2 border-t border-rule pt-5">
-          <div className="eyebrow text-[10.5px] tracking-[0.18em]">CATATAN</div>
+        <div className="card flex flex-col gap-2 p-5">
+          <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+            Catatan
+          </div>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Catatan tambahan (opsional)…"
-            className="min-h-[54px] w-full resize-y border-b border-faint bg-transparent pb-2 text-[14px] leading-relaxed text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta"
+            className="field min-h-[76px] resize-y leading-relaxed"
           />
         </div>
 
         {/* Desktop live preview of the printed table */}
         {previewLines.length > 0 && (
-          <div className="hidden flex-col gap-6 border-t-2 border-ink pt-6 md:flex">
-            <div className="eyebrow text-[10.5px] tracking-[0.18em]">
-              PRATINJAU TABEL
+          <div className="hidden flex-col gap-4 md:flex md:gap-[18px]">
+            <div className="eyebrow text-[11px] tracking-[0.09em]">
+              Pratinjau tabel
             </div>
             {needReceiving && (
               <RdLinesTable
@@ -377,20 +389,20 @@ export function RdFormEditor({
       />
 
       {/* Mobile sticky action bar (covers the tab bar) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t-2 border-ink bg-paper px-5 py-3 md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2.5 border-t border-line bg-surface px-5 pb-5 pt-3 shadow-[0_-4px_16px_-8px_rgba(15,23,42,0.25)] md:hidden">
         <button
           onClick={() => submit("Draft")}
           disabled={pending}
-          className="text-[11.5px] font-bold tracking-[0.1em] text-meta disabled:opacity-50"
+          className="btn btn-outline flex-none"
         >
-          DRAFT
+          Draft
         </button>
         <button
           onClick={() => submit("Final")}
           disabled={pending}
-          className="flex-1 bg-brand py-3.5 text-center text-[12px] font-bold tracking-[0.1em] text-on-ink disabled:opacity-60"
+          className="btn btn-primary flex-1"
         >
-          FINALKAN
+          Finalkan
         </button>
       </div>
     </div>
@@ -428,14 +440,21 @@ function Section({
     .filter((e) => e.l.section === section);
 
   return (
-    <div className="flex flex-col gap-4 border-t-2 border-ink pt-5">
-      <div className="text-[15px] font-extrabold tracking-[-0.01em] text-ink">
-        {title}
+    <div className="card flex flex-col gap-4 p-5">
+      <div className="flex items-baseline gap-3">
+        <h2 className="text-[16px] font-bold tracking-[-0.01em] text-ink">
+          {title}
+        </h2>
+        <span className="eyebrow text-[11px] tracking-[0.08em]">
+          {entries.length} baris
+        </span>
       </div>
 
-      <div className="flex flex-col gap-5 sm:flex-row">
+      <div className="flex flex-col gap-4 sm:flex-row">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="eyebrow text-[10px] tracking-[0.14em]">{infoLabel}</div>
+          <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+            {infoLabel}
+          </div>
           <input
             value={infoFrom}
             onChange={(e) => onInfoFrom(e.target.value)}
@@ -444,7 +463,9 @@ function Section({
           />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="eyebrow text-[10px] tracking-[0.14em]">DATE / HR</div>
+          <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+            Date / hr
+          </div>
           <input
             type="datetime-local"
             value={infoAt}
@@ -454,10 +475,10 @@ function Section({
         </div>
       </div>
 
-      {/* Entry cards */}
+      {/* Entry rows */}
       <div className="flex flex-col">
         {entries.length === 0 ? (
-          <div className="border-y border-rule py-5 text-center text-[12.5px] text-meta">
+          <div className="rounded-lg border border-dashed border-line bg-shell py-6 text-center text-[13px] text-meta">
             Belum ada baris. Tambah entri cargo owner pertama.
           </div>
         ) : (
@@ -466,7 +487,7 @@ function Section({
             return (
               <div
                 key={index}
-                className="flex items-start justify-between gap-3 border-b border-rule py-3"
+                className="flex items-start justify-between gap-3 border-b border-hairline py-3 first:border-t first:border-t-hairline"
               >
                 <button
                   onClick={() => onEdit(index)}
@@ -493,17 +514,18 @@ function Section({
                 <div className="flex flex-none flex-col items-end gap-2">
                   <span
                     className={cn(
-                      "text-[12px] font-extrabold tabnum",
-                      variance > 0 ? "text-brand" : "text-meta",
+                      "text-[12.5px] font-extrabold tabnum",
+                      variance > 0 ? "text-brand-strong" : "text-meta",
                     )}
                   >
                     {formatVariance(variance)}
                   </span>
                   <button
                     onClick={() => onDelete(index)}
-                    className="text-[10px] font-bold tracking-[0.08em] text-meta hover:text-brand"
+                    aria-label="Hapus baris"
+                    className="text-[12px] font-semibold text-meta transition-colors hover:text-danger"
                   >
-                    HAPUS
+                    Hapus
                   </button>
                 </div>
               </div>
@@ -512,11 +534,9 @@ function Section({
         )}
       </div>
 
-      <button
-        onClick={onAdd}
-        className="self-start text-[12px] font-bold tracking-[0.08em] text-brand hover:text-brand-strong"
-      >
-        + TAMBAH BARIS
+      <button onClick={onAdd} className="btn btn-outline btn-sm self-start">
+        <Plus className="size-3.5" strokeWidth={2.4} />
+        Tambah baris
       </button>
     </div>
   );

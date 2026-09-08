@@ -20,7 +20,7 @@ function Tab({ label, href, active }: { label: string; href: string; active: boo
       <span
         className={cn(
           "text-[9.5px] font-bold tracking-[0.1em]",
-          active ? "text-on-ink" : "text-meta",
+          active ? "text-on-ink" : "text-faint",
         )}
       >
         {label}
@@ -48,7 +48,7 @@ export function MobileTabBar() {
       <Link
         href={fab.href}
         aria-label={fab.label}
-        className="-mt-4 flex size-11 flex-none items-center justify-center bg-brand text-2xl font-light text-on-ink"
+        className="-mt-4 flex size-11 flex-none items-center justify-center rounded-xl bg-brand text-2xl font-light text-white"
       >
         +
       </Link>

@@ -1,11 +1,11 @@
 import { cn } from "@/lib/utils";
 import type { ReceiptStatus } from "@/lib/types";
 
-// Editorial: status is uppercase colored text, not a chip.
+// Terpandu: status is a pill — neutral for settled, amber for anything pending.
 const STYLES: Record<ReceiptStatus, string> = {
-  Lunas: "text-ink",
-  Pending: "text-brand",
-  Draft: "text-meta",
+  Lunas: "chip-neutral",
+  Pending: "chip-amber",
+  Draft: "bg-shell text-meta",
 };
 
 export function StatusBadge({
@@ -16,14 +16,6 @@ export function StatusBadge({
   className?: string;
 }) {
   return (
-    <span
-      className={cn(
-        "text-[10.5px] font-extrabold uppercase tracking-[0.12em]",
-        STYLES[status],
-        className,
-      )}
-    >
-      {status}
-    </span>
+    <span className={cn("chip", STYLES[status], className)}>{status}</span>
   );
 }

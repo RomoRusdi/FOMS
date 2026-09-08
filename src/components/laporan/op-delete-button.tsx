@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -15,10 +16,12 @@ import { cn } from "@/lib/utils";
 export function OpDeleteButton({
   id,
   label,
+  size = "sm",
   className,
 }: {
   id: string;
   label: string;
+  size?: "sm" | "md";
   className?: string;
 }) {
   const router = useRouter();
@@ -46,11 +49,13 @@ export function OpDeleteButton({
       <button
         onClick={() => setOpen(true)}
         className={cn(
-          "text-[12px] font-bold tracking-[0.1em] text-meta hover:text-brand",
+          "btn btn-outline text-meta hover:text-ink",
+          size === "sm" && "btn-sm",
           className,
         )}
       >
-        HAPUS
+        <Trash2 className="size-3.5" strokeWidth={2.2} />
+        Hapus
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
@@ -61,19 +66,12 @@ export function OpDeleteButton({
             Yakin hapus <b className="text-ink">{label}</b>? Semua seksi & item
             ikut terhapus dan tidak bisa dibatalkan.
           </p>
-          <div className="flex justify-end gap-3">
-            <button
-              onClick={() => setOpen(false)}
-              className="px-4 py-2 text-[12px] font-bold tracking-[0.08em] text-meta hover:text-ink"
-            >
-              BATAL
+          <div className="flex justify-end gap-2.5">
+            <button onClick={() => setOpen(false)} className="btn btn-outline">
+              Batal
             </button>
-            <button
-              onClick={del}
-              disabled={deleting}
-              className="bg-brand px-4 py-2 text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-brand-strong disabled:opacity-60"
-            >
-              {deleting ? "MENGHAPUS…" : "HAPUS"}
+            <button onClick={del} disabled={deleting} className="btn btn-destructive">
+              {deleting ? "Menghapus…" : "Hapus"}
             </button>
           </div>
         </DialogContent>

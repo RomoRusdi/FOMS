@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -22,11 +23,11 @@ export interface FieldDef {
   placeholder?: string;
 }
 
-const uInput =
-  "w-full border-b border-faint bg-transparent pb-2 text-[15px] text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta";
+const uInput = "field";
 
 export function MasterManager({
   title,
+  count,
   addLabel,
   items,
   fields,
@@ -35,6 +36,7 @@ export function MasterManager({
   onDelete,
 }: {
   title: string;
+  count: number;
   addLabel: string;
   items: MasterItem[];
   fields: FieldDef[];
@@ -81,45 +83,54 @@ export function MasterManager({
   }
 
   return (
-    <div>
-      <div className="mb-1 flex items-center justify-between border-b-2 border-ink pb-3">
-        <h2 className="text-[17px] font-extrabold tracking-[-0.02em] text-ink">
-          {title}
-        </h2>
+    <div className="card overflow-hidden">
+      <div className="flex items-center justify-between gap-3 border-b border-divider px-4 py-3.5 md:px-[22px] md:py-4">
+        <div className="flex items-baseline gap-3">
+          <h2 className="text-[15.5px] font-bold tracking-[-0.01em] text-ink md:text-[16px]">
+            {title}
+          </h2>
+          <span className="eyebrow text-[11px] tracking-[0.08em] md:text-[12.5px]">
+            {count}
+          </span>
+        </div>
         <button
           onClick={() => {
             setForm({});
             setAddOpen(true);
           }}
-          className="text-[11.5px] font-bold tracking-[0.12em] text-brand"
+          className="btn btn-sm btn-outline"
         >
-          + {addLabel.toUpperCase()}
+          <Plus className="size-3.5" strokeWidth={2.4} />
+          {addLabel}
         </button>
       </div>
 
       {items.length === 0 ? (
-        <div className="py-8 text-[13px] text-meta">{emptyText}</div>
+        <div className="px-4 py-10 text-center text-[13px] text-meta">
+          {emptyText}
+        </div>
       ) : (
         items.map((it) => (
           <div
             key={it.id}
-            className="flex items-center justify-between gap-3 border-b border-rule py-3.5"
+            className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-3 last:border-b-0 md:px-[22px]"
           >
             <div className="min-w-0">
-              <div className="truncate text-[14.5px] font-bold text-ink">
+              <div className="truncate text-[14.5px] font-semibold text-ink">
                 {it.primary}
               </div>
               {it.secondary && (
-                <div className="mt-0.5 truncate text-[11.5px] tracking-[0.04em] text-meta">
+                <div className="mt-0.5 truncate text-[12.5px] text-meta">
                   {it.secondary}
                 </div>
               )}
             </div>
             <button
               onClick={() => setDeleteTarget(it)}
-              className="flex-none text-[10.5px] font-bold tracking-[0.1em] text-brand"
+              aria-label={`Hapus ${it.primary}`}
+              className="flex size-8 flex-none items-center justify-center rounded-md text-meta transition-colors hover:bg-danger-soft hover:text-danger"
             >
-              HAPUS
+              <Trash2 className="size-4" strokeWidth={2.2} />
             </button>
           </div>
         ))
@@ -134,7 +145,7 @@ export function MasterManager({
           <div className="flex flex-col gap-4">
             {fields.map((f) => (
               <div key={f.key} className="flex flex-col gap-1.5">
-                <div className="eyebrow text-[10.5px] tracking-[0.14em]">
+                <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
                   {f.label}
                 </div>
                 <input
@@ -148,19 +159,16 @@ export function MasterManager({
               </div>
             ))}
           </div>
-          <div className="flex justify-end gap-4">
-            <button
-              onClick={() => setAddOpen(false)}
-              className="px-2 py-2 text-[12px] font-bold tracking-[0.08em] text-meta hover:text-ink"
-            >
-              BATAL
+          <div className="flex justify-end gap-2.5">
+            <button onClick={() => setAddOpen(false)} className="btn btn-outline">
+              Batal
             </button>
             <button
               onClick={submitAdd}
               disabled={pending}
-              className="bg-ink px-5 py-2.5 text-[12px] font-bold tracking-[0.08em] text-on-ink disabled:opacity-60"
+              className="btn btn-primary"
             >
-              {pending ? "MENYIMPAN…" : "SIMPAN"}
+              {pending ? "Menyimpan…" : "Simpan"}
             </button>
           </div>
         </DialogContent>
@@ -181,19 +189,19 @@ export function MasterManager({
             Yakin hapus <b className="text-ink">{deleteTarget?.primary}</b>?
             Kwitansi yang memakainya tidak ikut terhapus.
           </p>
-          <div className="flex justify-end gap-4">
+          <div className="flex justify-end gap-2.5">
             <button
               onClick={() => setDeleteTarget(null)}
-              className="px-2 py-2 text-[12px] font-bold tracking-[0.08em] text-meta hover:text-ink"
+              className="btn btn-outline"
             >
-              BATAL
+              Batal
             </button>
             <button
               onClick={confirmDelete}
               disabled={pending}
-              className="bg-brand px-5 py-2.5 text-[12px] font-bold tracking-[0.08em] text-on-ink disabled:opacity-60"
+              className="btn btn-destructive"
             >
-              {pending ? "MENGHAPUS…" : "HAPUS"}
+              {pending ? "Menghapus…" : "Hapus"}
             </button>
           </div>
         </DialogContent>

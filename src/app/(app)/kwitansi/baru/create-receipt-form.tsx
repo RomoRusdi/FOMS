@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronDown, Download } from "lucide-react";
 import { toast } from "sonner";
-import { Masthead } from "@/components/layout/masthead";
+import { PageHeader } from "@/components/layout/page-header";
 import { KwitansiPaper } from "@/components/kwitansi/kwitansi-paper";
 import {
   DropdownMenu,
@@ -27,8 +28,7 @@ interface Initial {
   description: string;
 }
 
-const uInput =
-  "w-full border-b border-faint bg-transparent pb-2 text-[15px] text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta";
+const uInput = "field";
 
 function Field({
   label,
@@ -40,11 +40,11 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-2">
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
       <div
         className={cn(
-          "eyebrow text-[10.5px] tracking-[0.14em]",
-          accent && "text-brand",
+          "eyebrow text-[11px] tracking-[0.09em] text-faint",
+          accent && "text-brand-strong",
         )}
       >
         {label}
@@ -165,74 +165,72 @@ export function CreateReceiptForm({
 
   return (
     <div className="flex min-h-full flex-col pb-24 md:pb-0">
-      <Masthead
-        eyebrow="KWITANSI / BARU"
+      <PageHeader
+        back={{ href: "/kwitansi", label: "Semua kwitansi" }}
         title="Buat Kwitansi"
+        subtitle={<span className="tabnum">Nomor {initialNumber}</span>}
+        desktopActionsOnly
         actions={
           <>
             <button
               onClick={() => submit("Draft")}
               disabled={pending}
-              className="text-[12px] font-bold tracking-[0.1em] text-meta hover:text-ink disabled:opacity-50"
+              className="btn btn-outline"
             >
-              SIMPAN DRAFT
+              Simpan draft
             </button>
             <button
               onClick={() => submit("Lunas")}
               disabled={pending}
-              className="bg-brand px-5 py-3 text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-brand-strong disabled:opacity-60"
+              className="btn btn-primary"
             >
-              GENERATE &amp; SIMPAN
+              Generate &amp; simpan
             </button>
           </>
         }
       />
 
-      <div className="flex flex-1 flex-col md:flex-row">
+      <div className="flex flex-col gap-4 p-5 md:gap-[18px] md:p-8 lg:flex-row lg:items-start">
         {/* Form */}
-        <div className="flex flex-col gap-6 border-b border-rule px-5 py-6 md:flex-1 md:border-b-0 md:border-r md:px-8">
-          <div className="eyebrow text-[10.5px] tracking-[0.18em]">
-            DATA KWITANSI
-          </div>
+        <div className="card flex min-w-0 flex-1 flex-col gap-5 p-5 md:p-[22px]">
+          <div className="eyebrow text-[12px] tracking-[0.09em]">Data kwitansi</div>
 
-          <div className="flex flex-col gap-6 sm:flex-row">
-            <Field label="NOMOR">
-              <div className="flex items-baseline justify-between border-b-2 border-ink pb-2">
-                <span className="text-[19px] font-extrabold tabnum text-ink">
+          <div className="flex flex-col gap-5 sm:flex-row">
+            <Field label="Nomor">
+              <div className="field flex items-center justify-between gap-3">
+                <span className="text-[17px] font-bold tabnum text-ink">
                   {initialNumber}
                 </span>
-                <span className="text-[9.5px] font-extrabold tracking-[0.12em] text-brand">
-                  OTOMATIS
-                </span>
+                <span className="chip chip-amber">Otomatis</span>
               </div>
             </Field>
-            <Field label="TANGGAL">
+            <Field label="Tanggal">
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="border-b border-faint bg-transparent pb-2 text-[17px] font-semibold text-ink outline-none focus:border-b-2 focus:border-brand"
+                className="field font-semibold"
               />
             </Field>
           </div>
 
-          <Field label="NAMA PT · TERPILIH" accent={!!companyName}>
+          <Field label="Nama PT" accent={!!companyName}>
             <DropdownMenu>
               <DropdownMenuTrigger
                 className={cn(
-                  "flex w-full items-baseline justify-between pb-2 outline-none",
-                  companyName ? "border-b-2 border-brand" : "border-b border-faint",
+                  "field flex w-full items-center justify-between gap-3 text-left outline-none",
+                  companyName && "border-brand",
                 )}
               >
                 <span
                   className={cn(
-                    "truncate text-[21px] font-bold",
-                    companyName ? "text-ink" : "text-meta",
+                    "truncate text-[16px] font-semibold",
+                    companyName ? "text-ink" : "text-faint",
                   )}
                 >
                   {companyName || "Pilih perusahaan"}
                 </span>
-                <span className="flex-none text-meta">⌄</span>
+                <ChevronDown className="size-4 flex-none text-faint" strokeWidth={2.2} />
               </DropdownMenuTrigger>
               <DropdownMenuContent className="max-h-72 overflow-y-auto">
                 {companies.map((c) => (
@@ -245,9 +243,9 @@ export function CreateReceiptForm({
           </Field>
 
           <div className="flex flex-col gap-6 sm:flex-row">
-            <Field label="NOMINAL">
-              <div className="flex items-baseline gap-2 border-b border-faint pb-2 focus-within:border-b-2 focus-within:border-brand">
-                <span className="text-[13px] font-bold text-meta">RP</span>
+            <Field label="Nominal">
+              <div className="field flex items-center gap-2 py-2">
+                <span className="text-[13px] font-bold text-faint">Rp</span>
                 <input
                   inputMode="numeric"
                   value={amount ? formatNumber(amount) : ""}
@@ -256,22 +254,25 @@ export function CreateReceiptForm({
                     setAmount(digits ? parseInt(digits, 10) : 0);
                   }}
                   placeholder="0"
-                  className="w-full bg-transparent text-[26px] font-extrabold tracking-[-0.02em] tabnum text-ink outline-none placeholder:font-normal placeholder:text-meta"
+                  className="w-full bg-transparent text-[22px] font-extrabold tracking-[-0.02em] tabnum text-ink outline-none placeholder:font-normal placeholder:text-faint"
                 />
               </div>
             </Field>
-            <Field label="KAPAL · OPSIONAL">
+            <Field label="Kapal · opsional">
               <DropdownMenu>
-                <DropdownMenuTrigger className="flex w-full items-baseline justify-between border-b border-faint pb-2 outline-none">
+                <DropdownMenuTrigger className="field flex w-full items-center justify-between gap-3 text-left outline-none">
                   <span
                     className={cn(
-                      "truncate text-[17px] font-semibold",
-                      vesselName ? "text-ink" : "text-meta",
+                      "truncate text-[15px] font-semibold",
+                      vesselName ? "text-ink" : "text-faint",
                     )}
                   >
                     {vesselName || "Tanpa kapal"}
                   </span>
-                  <span className="flex-none text-meta">⌄</span>
+                  <ChevronDown
+                    className="size-4 flex-none text-faint"
+                    strokeWidth={2.2}
+                  />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="max-h-72 overflow-y-auto">
                   <DropdownMenuItem onClick={() => setVesselId("")}>
@@ -287,20 +288,20 @@ export function CreateReceiptForm({
             </Field>
           </div>
 
-          <Field label="KEPERLUAN">
+          <Field label="Keperluan">
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Contoh: Jasa bongkar muat kargo…"
-              className="min-h-[62px] w-full resize-y border-b border-faint bg-transparent pb-3 text-[15px] leading-relaxed text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta"
+              className="field min-h-[84px] resize-y leading-relaxed"
             />
           </Field>
 
-          <div className="flex flex-col gap-5">
-            <div className="eyebrow text-[10.5px] tracking-[0.18em]">
-              REKENING &amp; PENANDATANGAN
+          <div className="flex flex-col gap-5 border-t border-line pt-5">
+            <div className="eyebrow text-[12px] tracking-[0.09em]">
+              Rekening &amp; penandatangan
             </div>
-            <Field label="BANK">
+            <Field label="Bank">
               <input
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
@@ -309,7 +310,7 @@ export function CreateReceiptForm({
               />
             </Field>
             <div className="flex flex-col gap-5 sm:flex-row sm:gap-6">
-              <Field label="ATAS NAMA">
+              <Field label="Atas nama">
                 <input
                   value={bankAccountName}
                   onChange={(e) => setBankAccountName(e.target.value)}
@@ -317,7 +318,7 @@ export function CreateReceiptForm({
                   className={uInput}
                 />
               </Field>
-              <Field label="NO. REKENING">
+              <Field label="No. rekening">
                 <input
                   value={bankAccountNumber}
                   onChange={(e) => setBankAccountNumber(e.target.value)}
@@ -326,7 +327,7 @@ export function CreateReceiptForm({
                 />
               </Field>
             </div>
-            <Field label="NAMA PENANDATANGAN">
+            <Field label="Nama penandatangan">
               <input
                 value={signerName}
                 onChange={(e) => setSignerName(e.target.value)}
@@ -336,32 +337,33 @@ export function CreateReceiptForm({
             </Field>
           </div>
 
-          <div className="border-y border-rule py-4">
-            <div className="eyebrow text-[10.5px] tracking-[0.16em]">
-              TERBILANG · DIHITUNG OTOMATIS
+          <div className="rounded-lg border-l-4 border-brand bg-shell px-4 py-3.5">
+            <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+              Terbilang · dihitung otomatis
             </div>
-            <div className="mt-2 text-[18px] font-bold italic leading-snug text-ink">
+            <div className="mt-1.5 text-[16px] font-semibold italic leading-snug text-ink">
               {amountWords}
             </div>
           </div>
         </div>
 
         {/* Preview */}
-        <div className="flex w-full flex-col gap-3.5 px-5 py-6 md:w-[512px] md:flex-none md:px-8">
-          <div className="flex items-baseline justify-between">
-            <div className="eyebrow text-[10.5px] tracking-[0.18em]">
-              PREVIEW DOKUMEN
+        <div className="card flex w-full flex-col gap-3.5 p-5 md:p-[22px] lg:w-[512px] lg:flex-none">
+          <div className="flex items-center justify-between gap-3">
+            <div className="eyebrow text-[12px] tracking-[0.09em]">
+              Preview dokumen
             </div>
-            <div className="flex gap-4 text-[11px] font-bold tracking-[0.1em]">
+            <div className="flex gap-2">
               <button
                 onClick={handleDownloadPdf}
                 disabled={pdfBusy}
-                className="text-brand disabled:opacity-50"
+                className="btn btn-sm btn-outline"
               >
-                {pdfBusy ? "…" : "PDF ↓"}
+                <Download className="size-3.5" strokeWidth={2.2} />
+                {pdfBusy ? "…" : "PDF"}
               </button>
-              <button onClick={stub} className="text-meta">
-                WORD ↓
+              <button onClick={stub} className="btn btn-sm btn-outline text-meta">
+                Word
               </button>
             </div>
           </div>
@@ -370,20 +372,20 @@ export function CreateReceiptForm({
       </div>
 
       {/* Mobile action bar (covers the tab bar on the create screen) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t-2 border-ink bg-paper px-5 py-3 md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2.5 border-t border-line bg-surface px-5 pb-5 pt-3 shadow-[0_-4px_16px_-8px_rgba(15,23,42,0.25)] md:hidden">
         <button
           onClick={() => submit("Draft")}
           disabled={pending}
-          className="text-[11.5px] font-bold tracking-[0.1em] text-meta disabled:opacity-50"
+          className="btn btn-outline flex-none"
         >
-          DRAFT
+          Draft
         </button>
         <button
           onClick={() => submit("Lunas")}
           disabled={pending}
-          className="flex-1 bg-brand py-3.5 text-center text-[12px] font-bold tracking-[0.1em] text-on-ink disabled:opacity-60"
+          className="btn btn-primary flex-1"
         >
-          GENERATE &amp; SIMPAN
+          Generate &amp; simpan
         </button>
       </div>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Download, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   downloadRdFormPdf,
@@ -21,11 +22,14 @@ export function RdPdfButtons({
   form,
   formId,
   settings,
+  size = "sm",
   className,
 }: {
   form?: RdForm;
   formId?: string;
   settings: Settings;
+  /** "sm" for table rows, "md" for the page header. */
+  size?: "sm" | "md";
   className?: string;
 }) {
   const [busy, setBusy] = useState<null | "pdf" | "share">(null);
@@ -61,26 +65,20 @@ export function RdPdfButtons({
     }
   }
 
-  const btn = "text-[11px] font-bold tracking-[0.1em] disabled:opacity-40";
+  const btn = cn("btn btn-outline", size === "sm" && "btn-sm");
 
   return (
     <div
-      className={cn("flex items-center gap-3.5", className)}
+      className={cn("flex items-center gap-2", className)}
       onPointerEnter={() => preloadRdPdf()}
     >
-      <button
-        onClick={() => run("pdf")}
-        disabled={busy !== null}
-        className={cn(btn, "text-brand")}
-      >
-        {busy === "pdf" ? "…" : "PDF ↓"}
+      <button onClick={() => run("pdf")} disabled={busy !== null} className={btn}>
+        <Download className="size-3.5" strokeWidth={2.2} />
+        {busy === "pdf" ? "…" : "PDF"}
       </button>
-      <button
-        onClick={() => run("share")}
-        disabled={busy !== null}
-        className={cn(btn, "text-ink")}
-      >
-        {busy === "share" ? "…" : "BAGIKAN"}
+      <button onClick={() => run("share")} disabled={busy !== null} className={btn}>
+        <Share2 className="size-3.5" strokeWidth={2.2} />
+        {busy === "share" ? "…" : "Bagikan"}
       </button>
     </div>
   );

@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import { Masthead } from "@/components/layout/masthead";
+import { PageHeader } from "@/components/layout/page-header";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import type { OpReportStatus } from "@/lib/types";
 import { opReportSchema } from "@/lib/validators";
@@ -21,8 +22,7 @@ const digits = (s: string) => s.replace(/\D/g, "");
 const amtNum = (s: string) => parseInt(digits(s), 10) || 0;
 const amtShow = (s: string) => (digits(s) ? formatNumber(amtNum(s)) : "");
 
-const uInput =
-  "w-full border-b border-faint bg-transparent pb-1.5 text-[14px] text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta";
+const uInput = "field";
 
 export function OpReportEditor({
   mode,
@@ -163,34 +163,38 @@ export function OpReportEditor({
 
   return (
     <div className="flex min-h-full flex-col pb-24 md:pb-0">
-      <Masthead
-        eyebrow={mode === "edit" ? "LAPORAN · UBAH" : "LAPORAN · BARU"}
-        title={mode === "edit" ? "Ubah Laporan" : "Buat Laporan Biaya"}
+      <PageHeader
+        back={{ href: "/laporan", label: "Semua laporan" }}
+        title={mode === "edit" ? "Ubah Laporan Biaya" : "Buat Laporan Biaya"}
+        subtitle={`${sections.length} seksi · ${formatRupiah(grandTotal)}`}
+        desktopActionsOnly
         actions={
           <>
             <button
               onClick={() => submit("Draft")}
               disabled={pending}
-              className="text-[12px] font-bold tracking-[0.1em] text-meta hover:text-ink disabled:opacity-50"
+              className="btn btn-outline"
             >
-              SIMPAN DRAFT
+              Simpan draft
             </button>
             <button
               onClick={() => submit("Final")}
               disabled={pending}
-              className="bg-brand px-5 py-3 text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-brand-strong disabled:opacity-60"
+              className="btn btn-primary"
             >
-              FINALKAN
+              Finalkan
             </button>
           </>
         }
       />
 
-      <div className="flex flex-col gap-7 px-5 py-6 md:px-[34px]">
+      <div className="flex flex-col gap-4 p-5 md:gap-[18px] md:p-8">
         {/* Header fields */}
-        <div className="flex flex-col gap-5 sm:flex-row sm:gap-8">
+        <div className="card flex flex-col gap-4 p-5 sm:flex-row sm:gap-6">
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <div className="eyebrow text-[10px] tracking-[0.14em]">PERUSAHAAN</div>
+            <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+              Perusahaan
+            </div>
             <input
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
@@ -199,7 +203,9 @@ export function OpReportEditor({
             />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <div className="eyebrow text-[10px] tracking-[0.14em] text-brand">PERIODE</div>
+            <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+              Periode
+            </div>
             <input
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
@@ -211,19 +217,23 @@ export function OpReportEditor({
 
         {/* Sections */}
         {sections.map((s, si) => (
-          <div key={si} className="flex flex-col gap-3 border-t-2 border-ink pt-4">
+          <div key={si} className="card flex flex-col gap-3 p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <div className="eyebrow text-[10px] tracking-[0.14em]">NAMA SEKSI</div>
+                <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+                  Nama seksi
+                </div>
                 <input
                   value={s.title}
                   onChange={(e) => patchSection(si, { title: e.target.value })}
-                  placeholder="BIAYA OPS FORKLIFT — KEGIATAN DI APS"
-                  className="w-full border-b border-faint bg-transparent pb-1.5 text-[15px] font-bold text-ink outline-none focus:border-b-2 focus:border-brand placeholder:font-normal placeholder:text-meta"
+                  placeholder="Biaya ops forklift — kegiatan di APS"
+                  className={cn(uInput, "font-semibold")}
                 />
               </div>
               <div className="flex flex-col gap-1.5 sm:w-56">
-                <div className="eyebrow text-[10px] tracking-[0.14em]">LABEL SUBTOTAL</div>
+                <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+                  Label subtotal
+                </div>
                 <input
                   value={s.subtotal_label}
                   onChange={(e) => patchSection(si, { subtotal_label: e.target.value })}
@@ -233,31 +243,37 @@ export function OpReportEditor({
               </div>
               <button
                 onClick={() => removeSection(si)}
-                className="self-start pb-1.5 text-[10px] font-bold tracking-[0.08em] text-meta hover:text-brand sm:self-end"
+                className="btn btn-outline btn-sm self-start text-meta hover:text-danger sm:self-end"
               >
-                HAPUS SEKSI
+                <Trash2 className="size-3.5" strokeWidth={2.2} />
+                Hapus seksi
               </button>
             </div>
 
             {/* Desktop item header */}
-            <div className="mt-1 hidden grid-cols-[28px_1fr_88px_150px_150px_28px] gap-2 border-b border-rule pb-1 md:grid">
-              {["NO", "DESKRIPSI", "QTY/SAT", "HARGA SATUAN", "JUMLAH", ""].map((h, i) => (
-                <div
-                  key={i}
-                  className={cn(
-                    "eyebrow text-[9px] tracking-[0.1em]",
-                    i >= 3 && "text-right",
-                    i === 2 && "text-center",
-                  )}
-                >
-                  {h}
-                </div>
-              ))}
+            <div className="mt-1 hidden grid-cols-[28px_1fr_100px_150px_150px_32px] gap-2 border-b border-line pb-2 md:grid">
+              {["No", "Deskripsi", "Qty/sat", "Harga satuan", "Jumlah", ""].map(
+                (h, i) => (
+                  <div
+                    key={i}
+                    className={cn(
+                      "eyebrow text-[10.5px] tracking-[0.08em]",
+                      i >= 3 && "text-right",
+                      i === 2 && "text-center",
+                    )}
+                  >
+                    {h}
+                  </div>
+                ),
+              )}
             </div>
 
             {s.items.map((it, ii) => (
-              <div key={ii} className="flex flex-col gap-2 border-b border-rule pb-3 md:grid md:grid-cols-[28px_1fr_88px_150px_150px_28px] md:items-center md:gap-2 md:border-0 md:pb-0">
-                <div className="hidden text-[12px] font-bold tabnum text-faint md:block">
+              <div
+                key={ii}
+                className="flex flex-col gap-2 border-b border-hairline pb-3 md:grid md:grid-cols-[28px_1fr_100px_150px_150px_32px] md:items-center md:gap-2 md:border-0 md:pb-0"
+              >
+                <div className="hidden text-[12.5px] font-bold tabnum text-faint md:block">
                   {ii + 1}
                 </div>
                 <input
@@ -279,96 +295,99 @@ export function OpReportEditor({
                     placeholder="2 Shift"
                     className={cn(uInput, "md:text-center")}
                   />
-                  <div className="flex items-baseline gap-1 border-b border-faint pb-1.5 focus-within:border-b-2 focus-within:border-brand md:justify-end">
-                    <span className="text-[10px] font-bold text-meta">RP</span>
+                  <div className="field flex items-center gap-1.5">
+                    <span className="text-[11px] font-bold text-faint">Rp</span>
                     <input
                       inputMode="numeric"
                       value={amtShow(it.unit_price)}
                       onChange={(e) => patchItem(si, ii, { unit_price: digits(e.target.value) })}
                       placeholder="—"
-                      className="w-full bg-transparent text-[14px] tabnum text-ink outline-none placeholder:text-meta md:text-right"
+                      className="w-full bg-transparent text-[14px] tabnum text-ink outline-none placeholder:text-faint md:text-right"
                     />
                   </div>
                 </div>
-                <div className="flex items-baseline gap-1 border-b border-faint pb-1.5 focus-within:border-b-2 focus-within:border-brand md:justify-end">
-                  <span className="text-[10px] font-bold text-meta">RP</span>
+                <div className="field flex items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-faint">Rp</span>
                   <input
                     inputMode="numeric"
                     value={amtShow(it.amount)}
                     onChange={(e) => patchItem(si, ii, { amount: digits(e.target.value) })}
                     placeholder="0"
-                    className="w-full bg-transparent text-[15px] font-bold tabnum text-ink outline-none placeholder:font-normal placeholder:text-meta md:text-right"
+                    className="w-full bg-transparent text-[14.5px] font-bold tabnum text-ink outline-none placeholder:font-normal placeholder:text-faint md:text-right"
                   />
                 </div>
                 <button
                   onClick={() => removeItem(si, ii)}
                   aria-label="Hapus item"
-                  className="self-start text-[16px] leading-none text-meta hover:text-brand md:justify-self-center"
+                  className="flex size-8 items-center justify-center self-start rounded-md text-meta transition-colors hover:bg-danger-soft hover:text-danger md:justify-self-center md:self-center"
                 >
-                  ×
+                  <X className="size-4" strokeWidth={2.2} />
                 </button>
               </div>
             ))}
 
-            <div className="flex items-center justify-between pt-1">
+            <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
               <button
                 onClick={() => addItem(si)}
-                className="text-[12px] font-bold tracking-[0.08em] text-brand hover:text-brand-strong"
+                className="btn btn-outline btn-sm"
               >
-                + TAMBAH ITEM
+                <Plus className="size-3.5" strokeWidth={2.4} />
+                Tambah item
               </button>
-              <div className="text-[12px] tabnum">
+              <div className="text-[13px] tabnum">
                 <span className="text-meta">Subtotal </span>
-                <span className="font-extrabold text-ink">{formatRupiah(subtotalOf(s))}</span>
+                <span className="font-extrabold text-ink">
+                  {formatRupiah(subtotalOf(s))}
+                </span>
               </div>
             </div>
           </div>
         ))}
 
-        <button
-          onClick={addSection}
-          className="self-start border border-ink px-4 py-2.5 text-[12px] font-bold tracking-[0.08em] text-ink hover:bg-ink hover:text-on-ink"
-        >
-          + TAMBAH SEKSI
+        <button onClick={addSection} className="btn btn-outline self-start">
+          <Plus className="size-4" strokeWidth={2.4} />
+          Tambah seksi
         </button>
 
         {/* Notes */}
-        <div className="flex flex-col gap-2 border-t border-rule pt-5">
-          <div className="eyebrow text-[10px] tracking-[0.14em]">CATATAN</div>
+        <div className="card flex flex-col gap-2 p-5">
+          <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+            Catatan
+          </div>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Catatan tambahan (opsional)…"
-            className="min-h-[52px] w-full resize-y border-b border-faint bg-transparent pb-2 text-[14px] leading-relaxed text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta"
+            className="field min-h-[76px] resize-y leading-relaxed"
           />
         </div>
 
         {/* Grand total */}
-        <div className="flex items-center justify-between border-t-2 border-ink bg-ink px-4 py-3.5">
-          <span className="text-[12px] font-bold uppercase tracking-[0.1em] text-on-ink">
-            Total Biaya Operasional
+        <div className="flex items-center justify-between gap-3 rounded-[10px] bg-ink px-5 py-4">
+          <span className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-on-ink md:text-[13px]">
+            Total biaya operasional
           </span>
-          <span className="text-[22px] font-extrabold tabnum text-on-ink">
+          <span className="text-[20px] font-extrabold tabnum text-on-ink md:text-[22px]">
             {formatRupiah(grandTotal)}
           </span>
         </div>
       </div>
 
       {/* Mobile action bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t-2 border-ink bg-paper px-5 py-3 md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2.5 border-t border-line bg-surface px-5 pb-5 pt-3 shadow-[0_-4px_16px_-8px_rgba(15,23,42,0.25)] md:hidden">
         <button
           onClick={() => submit("Draft")}
           disabled={pending}
-          className="text-[11.5px] font-bold tracking-[0.1em] text-meta disabled:opacity-50"
+          className="btn btn-outline flex-none"
         >
-          DRAFT
+          Draft
         </button>
         <button
           onClick={() => submit("Final")}
           disabled={pending}
-          className="flex-1 bg-brand py-3.5 text-center text-[12px] font-bold tracking-[0.1em] text-on-ink disabled:opacity-60"
+          className="btn btn-primary flex-1"
         >
-          FINALKAN
+          Finalkan
         </button>
       </div>
     </div>

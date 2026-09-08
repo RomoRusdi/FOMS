@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { Download, MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -41,7 +42,7 @@ function toPaperData(r: Receipt): KwitansiPaperData {
   };
 }
 
-const action = "text-[10.5px] font-bold tracking-[0.1em] disabled:opacity-40";
+const action = "btn btn-sm btn-outline";
 
 export function RowActions({
   receipt,
@@ -105,16 +106,20 @@ export function RowActions({
     toast.info(what, { description: `${what} untuk ${receipt.receipt_number} segera hadir.` });
 
   return (
-    <div className={cn("flex items-center gap-3.5", className)}>
-      <button className={cn(action, "text-ink")} onClick={handleView} disabled={busy !== null}>
-        {busy === "view" ? "…" : "LIHAT"}
+    <div className={cn("flex items-center gap-2", className)}>
+      <button className={action} onClick={handleView} disabled={busy !== null}>
+        {busy === "view" ? "…" : "Lihat"}
       </button>
-      <button className={cn(action, "text-brand")} onClick={handleDownload} disabled={busy !== null}>
-        {busy === "pdf" ? "…" : "PDF ↓"}
+      <button className={action} onClick={handleDownload} disabled={busy !== null}>
+        <Download className="size-3.5" strokeWidth={2.2} />
+        {busy === "pdf" ? "…" : "PDF"}
       </button>
       <DropdownMenu>
-        <DropdownMenuTrigger className="text-[14px] leading-none text-meta outline-none">
-          ⋯
+        <DropdownMenuTrigger
+          aria-label="Aksi lain"
+          className="btn btn-sm btn-outline w-9 px-0 outline-none"
+        >
+          <MoreHorizontal className="size-4" strokeWidth={2.2} />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-40">
           <DropdownMenuItem onClick={() => soon("Edit")}>Edit</DropdownMenuItem>
@@ -135,19 +140,16 @@ export function RowActions({
             <b className="tabnum text-ink">{receipt.receipt_number}</b> (
             {receipt.company_name})? Tindakan ini tidak bisa dibatalkan.
           </p>
-          <div className="flex justify-end gap-3">
-            <button
-              onClick={() => setConfirmOpen(false)}
-              className="px-4 py-2 text-[12px] font-bold tracking-[0.08em] text-meta hover:text-ink"
-            >
-              BATAL
+          <div className="flex justify-end gap-2.5">
+            <button onClick={() => setConfirmOpen(false)} className="btn btn-outline">
+              Batal
             </button>
             <button
               onClick={handleDelete}
               disabled={deleting}
-              className="bg-brand px-4 py-2 text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-brand-strong disabled:opacity-60"
+              className="btn btn-destructive"
             >
-              {deleting ? "MENGHAPUS…" : "HAPUS"}
+              {deleting ? "Menghapus…" : "Hapus"}
             </button>
           </div>
         </DialogContent>

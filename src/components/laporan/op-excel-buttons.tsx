@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FileSpreadsheet, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   downloadOpReportXlsx,
@@ -18,10 +19,13 @@ import { fetchOpReportForExcel } from "@/app/(app)/laporan/actions";
 export function OpExcelButtons({
   report,
   reportId,
+  size = "sm",
   className,
 }: {
   report?: OpReport;
   reportId?: string;
+  /** "sm" for table rows, "md" for the page header. */
+  size?: "sm" | "md";
   className?: string;
 }) {
   const [busy, setBusy] = useState<null | "xlsx" | "share">(null);
@@ -57,26 +61,20 @@ export function OpExcelButtons({
     }
   }
 
-  const btn = "text-[11px] font-bold tracking-[0.1em] disabled:opacity-40";
+  const btn = cn("btn btn-outline", size === "sm" && "btn-sm");
 
   return (
     <div
-      className={cn("flex items-center gap-3.5", className)}
+      className={cn("flex items-center gap-2", className)}
       onPointerEnter={() => preloadOpXlsx()}
     >
-      <button
-        onClick={() => run("xlsx")}
-        disabled={busy !== null}
-        className={cn(btn, "text-brand")}
-      >
-        {busy === "xlsx" ? "…" : "EXCEL ↓"}
+      <button onClick={() => run("xlsx")} disabled={busy !== null} className={btn}>
+        <FileSpreadsheet className="size-3.5" strokeWidth={2.2} />
+        {busy === "xlsx" ? "…" : "Excel"}
       </button>
-      <button
-        onClick={() => run("share")}
-        disabled={busy !== null}
-        className={cn(btn, "text-ink")}
-      >
-        {busy === "share" ? "…" : "BAGIKAN"}
+      <button onClick={() => run("share")} disabled={busy !== null} className={btn}>
+        <Share2 className="size-3.5" strokeWidth={2.2} />
+        {busy === "share" ? "…" : "Bagikan"}
       </button>
     </div>
   );

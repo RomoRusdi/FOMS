@@ -5,40 +5,47 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ------------------------------------------------------------------ */
-/*  FOMS design tokens — "Editorial Cetak" (handoff 2b).              */
-/*  Paper/ink, vermillion accent, radius 0, lines instead of cards.   */
-/*  Token NAMES are reused so structure classes flip automatically:   */
-/*  page=paper, ink, brand=vermillion, line=rule, meta=muted, etc.    */
+/*  FOMS design tokens — "Terpandu" (handoff v3, arah 4c).            */
+/*  Slate ink + amber accent, light grey canvas, white cards with a    */
+/*  soft shadow, radius 8–10, icon sidebar on desktop.                 */
+/*  Token NAMES are kept from the previous system so structural        */
+/*  classes flip automatically: page/paper=canvas, ink=slate-900,      */
+/*  brand=amber, line=hairline, meta=muted text, surface=white.        */
 /* ------------------------------------------------------------------ */
 @theme {
-  --color-paper: #f2ede4; /* app background (cream paper) */
-  --color-page: #f2ede4; /* alias — body uses bg-page */
-  --color-ink: #1a1a1a; /* text, headings, dark buttons, per-PT bars */
-  --color-body: #4a4438; /* secondary paragraph text */
-  --color-meta: #8a7f6d; /* eyebrow labels, meta, placeholder, inactive nav */
-  --color-faint: #b3a894; /* row numbers, field underlines, signature line */
-  --color-line: #ded5c6; /* thin rules (replaces card borders) */
-  --color-rule: #ded5c6;
-  --color-divider: #ded5c6; /* table lines */
-  --color-rule-soft: #e5ded1; /* rules inside the kwitansi document */
-  --color-on-ink: #f2ede4; /* text on ink surfaces */
+  --color-paper: #f6f7f8; /* app canvas */
+  --color-page: #f6f7f8; /* alias — body uses bg-page */
+  --color-ink: #0f172a; /* headings, dark bars, primary buttons */
+  --color-body: #3d4551; /* secondary paragraph text */
+  --color-meta: #5b6472; /* labels, meta, secondary rows */
+  --color-faint: #9aa4b2; /* row numbers, placeholders, inactive nav */
+  --color-line: #e4e7ea; /* card borders + header rules */
+  --color-rule: #e4e7ea;
+  --color-divider: #eceef1; /* dividers inside a card */
+  --color-hairline: #f1f3f5; /* table row separators */
+  --color-rule-soft: #eceef1; /* rules inside the kwitansi document */
+  --color-on-ink: #ffffff; /* text on ink surfaces */
 
-  /* Vermillion accent lives on the `brand` name (bars, CTA, links, Pending). */
-  --color-brand: #e8503a;
-  --color-brand-strong: #cf3f2b;
-  --color-brand-soft: #f7e4de;
+  /* Amber accent lives on the `brand` name (CTA marks, warnings, drafts). */
+  --color-brand: #d97706;
+  --color-brand-strong: #b45309;
+  --color-brand-soft: #fdf3e3;
+  --color-brand-border: #f0dcb5;
+  --color-brand-tint: #fffdf8; /* draft row / card background wash */
 
-  /* Kept names → editorial values so any leftover usage stays on-palette. */
-  --color-navy: #1a1a1a;
-  --color-navy-deep: #1a1a1a;
-  --color-surface: #ffffff; /* only white surfaces (kwitansi hardcodes its own) */
-  --color-surface-2: #e9e1d3; /* subtle darker paper */
-  --color-success: #1a1a1a;
-  --color-success-soft: #e5ded1;
-  --color-warning: #e8503a;
-  --color-warning-soft: #f7e4de;
-  --color-danger: #e8503a;
-  --color-danger-soft: #f7e4de;
+  --color-navy: #0f172a;
+  --color-navy-deep: #1e293b;
+  --color-surface: #ffffff; /* cards */
+  --color-surface-2: #f0f2f4; /* section banners, muted fills */
+  --color-shell: #f6f7f8; /* table headers, subtotal rows, inputs */
+  --color-chip: #eef0f3; /* neutral status chip */
+  --color-control: #cfd4da; /* outline-button / control borders */
+  --color-success: #0f172a;
+  --color-success-soft: #eef0f3;
+  --color-warning: #b45309;
+  --color-warning-soft: #fdf3e3;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fdeceb;
 
   --font-sans: var(--font-sans-family, ui-sans-serif), system-ui, "Segoe UI",
     Roboto, Arial, sans-serif;
@@ -87,40 +94,40 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* shadcn semantic tokens → editorial (sharp corners, ink/paper, vermillion). */
+/* shadcn semantic tokens → Terpandu (slate ink, amber ring, radius 10). */
 :root {
-  --radius: 0px; /* no rounded corners anywhere */
-  --background: #f2ede4;
-  --foreground: #1a1a1a;
+  --radius: 10px;
+  --background: #f6f7f8;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #1a1a1a;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #1a1a1a;
-  --primary: #1a1a1a;
-  --primary-foreground: #f2ede4;
-  --secondary: #e5ded1;
-  --secondary-foreground: #1a1a1a;
-  --muted: #ded5c6;
-  --muted-foreground: #8a7f6d;
-  --accent: #e5ded1;
-  --accent-foreground: #1a1a1a;
-  --destructive: #e8503a;
-  --border: #ded5c6;
-  --input: #ded5c6;
-  --ring: #e8503a;
-  --chart-1: #e8503a;
-  --chart-2: #1a1a1a;
-  --chart-3: #8a7f6d;
-  --chart-4: #b3a894;
-  --chart-5: #4a4438;
-  --sidebar: #f2ede4;
-  --sidebar-foreground: #1a1a1a;
-  --sidebar-primary: #1a1a1a;
-  --sidebar-primary-foreground: #f2ede4;
-  --sidebar-accent: #e5ded1;
-  --sidebar-accent-foreground: #1a1a1a;
-  --sidebar-border: #ded5c6;
-  --sidebar-ring: #e8503a;
+  --popover-foreground: #0f172a;
+  --primary: #0f172a;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f2f4;
+  --secondary-foreground: #0f172a;
+  --muted: #f6f7f8;
+  --muted-foreground: #5b6472;
+  --accent: #f0f2f4;
+  --accent-foreground: #0f172a;
+  --destructive: #dc2626;
+  --border: #e4e7ea;
+  --input: #cfd4da;
+  --ring: #d97706;
+  --chart-1: #d97706;
+  --chart-2: #0f172a;
+  --chart-3: #5b6472;
+  --chart-4: #9aa4b2;
+  --chart-5: #b45309;
+  --sidebar: #0f172a;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #d97706;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(255, 255, 255, 0.13);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #d97706;
 }
 
 @layer base {
@@ -141,27 +148,199 @@
   .tabnum {
     font-variant-numeric: tabular-nums;
   }
-  /* Editorial eyebrow label (uppercase, tracked, muted). Size set inline. */
+  /* Small uppercase label above a value / above a table column. */
   .eyebrow {
     text-transform: uppercase;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.1em;
     font-weight: 700;
     color: var(--color-meta);
   }
-  /* Active nav / pagination highlighter — vermillion underline mark. */
-  .mark {
-    box-shadow: inset 0 -8px 0 var(--color-brand);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Terpandu primitives — cards, controls, chips.                      */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+  /* Card that leads with an amber rule (notes, primary task card). */
+  .card-accent {
+    border-left: 4px solid var(--color-brand);
+  }
+
+  /* Boxed form control (input / textarea / dropdown trigger). */
+  .field {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 14px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-control);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--color-ink);
+    outline: none;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .field::placeholder {
+    color: var(--color-faint);
+  }
+  .field:focus,
+  .field:focus-within {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+  }
+  /* Grey-filled search box. */
+  .field-search {
+    background: var(--color-shell);
+    border-color: var(--color-line);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease,
+      opacity 0.15s ease;
+    cursor: pointer;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+  }
+  .btn-primary:not(:disabled):hover {
+    background: var(--color-navy-deep);
+  }
+  .btn-accent {
+    background: var(--color-brand);
+    color: #ffffff;
+  }
+  .btn-accent:not(:disabled):hover {
+    background: var(--color-brand-strong);
+  }
+  .btn-outline {
+    background: var(--color-surface);
+    border-color: var(--color-control);
+    color: var(--color-ink);
+  }
+  .btn-outline:not(:disabled):hover {
+    background: var(--color-shell);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-meta);
+    font-weight: 600;
+  }
+  .btn-ghost:not(:disabled):hover {
+    color: var(--color-ink);
+    background: var(--color-shell);
+  }
+  .btn-danger {
+    background: transparent;
+    border-color: var(--color-control);
+    color: var(--color-danger);
+  }
+  .btn-danger:not(:disabled):hover {
+    background: var(--color-danger-soft);
+    border-color: var(--color-danger);
+  }
+  /* Solid red — confirming a destructive action inside a dialog. */
+  .btn-destructive {
+    background: var(--color-danger);
+    color: #ffffff;
+  }
+  .btn-destructive:not(:disabled):hover {
+    background: #b91c1c;
+  }
+  .btn-sm {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    gap: 6px;
+  }
+  .btn-block {
+    width: 100%;
+  }
+
+  /* Status pill: neutral (Final / Lunas) and amber (Draft / Pending). */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .chip-neutral {
+    background: var(--color-chip);
+    color: var(--color-ink);
+  }
+  .chip-amber {
+    background: var(--color-brand-soft);
+    color: var(--color-brand-strong);
+  }
+
+  /* Filter pill used in the list toolbars. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 14px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-control);
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--color-ink);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .pill:hover {
+    background: var(--color-shell);
+  }
+  .pill-active {
+    background: var(--color-brand-soft);
+    border-color: var(--color-brand-border);
+    color: var(--color-brand-strong);
+    font-weight: 700;
+  }
+  .pill-active:hover {
+    background: var(--color-brand-soft);
   }
 }
 
-/* Thin scrollbars (warm paper tone) */
+/* Thin scrollbars (cool grey) */
 ::-webkit-scrollbar {
   width: 9px;
   height: 9px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cdbfa8;
-  border-radius: 0;
+  background: #c6ccd4;
+  border-radius: 8px;
 }
 
 /* Floating folder loader (adapted from Uiverse.io by TheAbieza) */

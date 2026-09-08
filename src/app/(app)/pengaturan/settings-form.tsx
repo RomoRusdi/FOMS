@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Masthead } from "@/components/layout/masthead";
+import { PageHeader } from "@/components/layout/page-header";
 import { KwitansiPaper } from "@/components/kwitansi/kwitansi-paper";
 import { formatReceiptNumber } from "@/lib/receipt-number";
 import type { Settings } from "@/lib/settings";
@@ -11,8 +11,7 @@ import { terbilang } from "@/lib/terbilang";
 import { settingsSchema } from "@/lib/validators";
 import { updateSettings } from "./actions";
 
-const uInput =
-  "w-full border-b border-faint bg-transparent pb-2 text-[15px] text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta";
+const uInput = "field";
 
 function Field({
   label,
@@ -28,15 +27,17 @@ function Field({
   hint?: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-2">
-      <div className="eyebrow text-[10.5px] tracking-[0.14em]">{label}</div>
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+        {label}
+      </div>
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className={uInput}
       />
-      {hint && <div className="text-[11px] text-meta">{hint}</div>}
+      {hint && <div className="text-[12px] text-meta">{hint}</div>}
     </div>
   );
 }
@@ -49,8 +50,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-5 border-t border-rule pt-5">
-      <div className="eyebrow text-[10.5px] tracking-[0.18em]">{title}</div>
+    <div className="card flex flex-col gap-4 p-5">
+      <div className="eyebrow text-[12px] tracking-[0.09em]">{title}</div>
       {children}
     </div>
   );
@@ -91,42 +92,42 @@ export function SettingsForm({ initial }: { initial: Settings }) {
 
   return (
     <div className="flex min-h-full flex-col pb-24 md:pb-0">
-      <Masthead
-        eyebrow="PT KECAP · PENGATURAN"
+      <PageHeader
         title="Pengaturan"
+        subtitle="Identitas perusahaan, rekening, dan pola nomor kwitansi"
         actions={
           <button
             onClick={save}
             disabled={pending}
-            className="bg-ink px-5 py-3 text-[12px] font-bold tracking-[0.08em] text-on-ink hover:bg-ink/90 disabled:opacity-60"
+            className="btn btn-primary"
           >
-            {pending ? "MENYIMPAN…" : "SIMPAN"}
+            {pending ? "Menyimpan…" : "Simpan"}
           </button>
         }
       />
 
-      <div className="flex flex-1 flex-col md:flex-row">
+      <div className="flex flex-col gap-4 p-5 md:gap-[18px] md:p-8 lg:flex-row lg:items-start">
         {/* Form */}
-        <div className="flex flex-col gap-5 border-b border-rule px-5 py-6 md:flex-1 md:border-b-0 md:border-r md:px-8">
-          <Section title="IDENTITAS PERUSAHAAN">
+        <div className="flex min-w-0 flex-1 flex-col gap-4 md:gap-[18px]">
+          <Section title="Identitas perusahaan">
             <Field
-              label="NAMA PERUSAHAAN"
+              label="Nama perusahaan"
               value={s.companyName}
               onChange={(v) => set({ companyName: v })}
               placeholder="PT. Anugrah Permata Samudra"
               hint="Dipakai sebagai kop pada PDF R/D Form."
             />
             <Field
-              label="ALAMAT PERUSAHAAN"
+              label="Alamat perusahaan"
               value={s.companyAddress}
               onChange={(v) => set({ companyAddress: v })}
               placeholder="Jl. …, Kota"
             />
           </Section>
 
-          <Section title="UMUM">
+          <Section title="Umum">
             <Field
-              label="KOTA (TEMPAT & TANGGAL)"
+              label="Kota (tempat & tanggal)"
               value={s.city}
               onChange={(v) => set({ city: v })}
               placeholder="Jakarta"
@@ -134,22 +135,22 @@ export function SettingsForm({ initial }: { initial: Settings }) {
             />
           </Section>
 
-          <Section title="REKENING PEMBAYARAN">
+          <Section title="Rekening pembayaran">
             <Field
-              label="BANK"
+              label="Bank"
               value={s.bankName}
               onChange={(v) => set({ bankName: v })}
               placeholder="Bank Central Asia (BCA)"
             />
             <div className="flex flex-col gap-5 sm:flex-row sm:gap-6">
               <Field
-                label="ATAS NAMA"
+                label="Atas nama"
                 value={s.bankAccountName}
                 onChange={(v) => set({ bankAccountName: v })}
                 placeholder="Nama pemilik rekening"
               />
               <Field
-                label="NO. REKENING"
+                label="No. rekening"
                 value={s.bankAccountNumber}
                 onChange={(v) => set({ bankAccountNumber: v })}
                 placeholder="0000000000"
@@ -157,18 +158,18 @@ export function SettingsForm({ initial }: { initial: Settings }) {
             </div>
           </Section>
 
-          <Section title="PENANDATANGAN">
+          <Section title="Penandatangan">
             <Field
-              label="NAMA PENANDATANGAN"
+              label="Nama penandatangan"
               value={s.signerName}
               onChange={(v) => set({ signerName: v })}
               placeholder="Nama penandatangan"
             />
           </Section>
 
-          <Section title="NOMOR KWITANSI">
+          <Section title="Nomor kwitansi">
             <Field
-              label="POLA NOMOR"
+              label="Pola nomor"
               value={s.receiptPattern}
               onChange={(v) => set({ receiptPattern: v })}
               placeholder="{seq3}/{roman}/{yy}"
@@ -184,9 +185,9 @@ export function SettingsForm({ initial }: { initial: Settings }) {
         </div>
 
         {/* Live preview */}
-        <div className="flex w-full flex-col gap-3.5 px-5 py-6 md:w-[512px] md:flex-none md:px-8">
-          <div className="eyebrow text-[10.5px] tracking-[0.18em]">
-            PREVIEW KWITANSI
+        <div className="card flex w-full flex-col gap-3.5 p-5 md:p-[22px] lg:w-[512px] lg:flex-none">
+          <div className="eyebrow text-[12px] tracking-[0.09em]">
+            Preview kwitansi
           </div>
           <KwitansiPaper
             settings={s}

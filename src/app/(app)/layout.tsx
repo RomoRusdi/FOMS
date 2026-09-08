@@ -1,5 +1,6 @@
 import { AppChromeProvider } from "@/components/layout/app-chrome";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
+import { Sidebar } from "@/components/layout/sidebar";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -31,7 +32,8 @@ export default async function AppLayout({
     <AppChromeProvider
       value={{ authEnabled: isSupabaseConfigured, userName, userRole }}
     >
-      <div className="flex h-dvh flex-col overflow-hidden bg-page">
+      <div className="flex h-dvh overflow-hidden bg-page">
+        <Sidebar />
         <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-24 md:pb-0">
           {children}
         </main>

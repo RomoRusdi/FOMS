@@ -5,8 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 
-const uInput =
-  "w-full border-b border-faint bg-transparent pb-2 text-[16px] text-ink outline-none focus:border-b-2 focus:border-brand placeholder:text-meta";
+const uInput = "field text-[15px]";
 
 export function LoginForm({ configured }: { configured: boolean }) {
   const router = useRouter();
@@ -40,15 +39,15 @@ export function LoginForm({ configured }: { configured: boolean }) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6">
       {!configured && (
-        <div className="border-l-2 border-brand pl-3 text-[12.5px] leading-relaxed text-body">
+        <div className="rounded-lg border border-brand-border bg-brand-soft px-3.5 py-3 text-[12.5px] leading-relaxed text-body">
           <span className="font-bold text-ink">Mode Demo.</span> Supabase belum
           dikonfigurasi — klik <b>Masuk</b> untuk menjelajah dengan data contoh.
         </div>
       )}
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="email" className="eyebrow text-[10.5px] tracking-[0.14em]">
-          EMAIL
+        <label htmlFor="email" className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+          Email
         </label>
         <input
           id="email"
@@ -63,8 +62,8 @@ export function LoginForm({ configured }: { configured: boolean }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="password" className="eyebrow text-[10.5px] tracking-[0.14em]">
-          KATA SANDI
+        <label htmlFor="password" className="eyebrow text-[11px] tracking-[0.09em] text-faint">
+          Kata sandi
         </label>
         <input
           id="password"
@@ -81,9 +80,9 @@ export function LoginForm({ configured }: { configured: boolean }) {
       <button
         type="submit"
         disabled={loading}
-        className="mt-1 bg-ink py-3.5 text-[12px] font-bold tracking-[0.12em] text-on-ink hover:bg-ink/90 disabled:opacity-60"
+        className="btn btn-primary btn-block mt-1"
       >
-        {loading ? "MEMPROSES…" : "MASUK →"}
+        {loading ? "Memproses…" : "Masuk"}
       </button>
 
       <p className="text-[12px] text-meta">
