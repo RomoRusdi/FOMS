@@ -8,7 +8,12 @@
       "Bash(command -v gswin64c)",
       "Bash(command -v gs)",
       "Bash(node raster.mjs)",
-      "Bash(awk '{print $5, $9}')"
+      "Bash(awk '{print $5, $9}')",
+      "Bash(nslookup github.com)",
+      "Bash(ping -n 2 8.8.8.8)",
+      "Bash(ping -n 2 github.com)",
+      "Read(//c/Users/User/Downloads/**)",
+      "Bash(xargs wc -l)"
     ]
   }
 }

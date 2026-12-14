@@ -173,5 +173,13 @@ export async function getOpReportById(id: string): Promise<OpReport | null> {
     });
   }
 
+  // teks/data tidak ada di op_reports_view (kolom baru), jadi diambil langsung.
+  const { data: wa } = await supabase
+    .from("op_reports")
+    .select("teks, data")
+    .eq("id", id)
+    .maybeSingle();
+  if (wa) return { ...mapReport(reportRow), sections, teks: wa.teks ?? "", data: wa.data ?? null };
+
   return { ...mapReport(reportRow), sections };
 }

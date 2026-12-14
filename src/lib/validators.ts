@@ -159,6 +159,9 @@ export const opReportSchema = z
     notes: z.string().trim().default(""),
     status: z.enum(["Draft", "Final"]).default("Draft"),
     sections: z.array(opReportSectionSchema).default([]),
+    // Laporan dari pesan WhatsApp (alur Laporan Oto): pesan asli + data per bagian.
+    teks: z.string().max(50000, "Pesan terlalu panjang").default(""),
+    data: z.object({ bagian: z.array(z.any()) }).passthrough().nullable().default(null),
   })
   .superRefine((val, ctx) => {
     const totalItems = val.sections.reduce((n, s) => n + s.items.length, 0);

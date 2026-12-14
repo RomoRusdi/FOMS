@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { OpReportEditor } from "@/components/laporan/op-report-editor";
+import Buat from "@/components/laporan/oto/Buat.jsx";
 import {
   emptySection,
   type EditorInitial,
@@ -17,6 +18,16 @@ export default async function EditLaporanPage({
   const { id } = await params;
   const report = await getOpReportById(id);
   if (!report) notFound();
+  // Laporan dari pesan WhatsApp → alur Laporan Oto; laporan lama tetap di editor lama.
+  if (report.data) {
+    return (
+      <Buat
+        reportId={id}
+        awal={{ teks: report.teks ?? "", data: report.data, status: report.status }}
+        ai={!!process.env.GEMINI_KEY}
+      />
+    );
+  }
 
   const sections: SectionDraft[] = (report.sections ?? []).map((s) => ({
     title: s.title,

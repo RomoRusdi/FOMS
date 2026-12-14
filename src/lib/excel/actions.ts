@@ -9,7 +9,21 @@ export function preloadOpXlsx() {
   return import("./op-report-xlsx");
 }
 
+/** Excel format Laporan Oto (warna per kategori), untuk laporan dari pesan WhatsApp. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function xlsxOto(data: any) {
+  const [{ default: ExcelJS }, { default: L }] = await Promise.all([
+    import("exceljs"),
+    import("@/lib/wa/laporan-excel.js"),
+  ]);
+  const buf = await L.buatWorkbook(ExcelJS, data).xlsx.writeBuffer();
+  const n = String(data.namaFile || "").trim().replace(/[/\\:*?"<>|]+/g, "_");
+  const name = n ? (/\.xlsx$/i.test(n) ? n : n + ".xlsx") : L.namaFile(data);
+  return { blob: new Blob([buf], { type: XLSX_MIME }), name };
+}
+
 async function makeXlsx(report: OpReport) {
+  if (report.data) return xlsxOto(report.data);
   const { buildOpReportBlob, opReportFilename } = await import("./op-report-xlsx");
   const blob = await buildOpReportBlob(report);
   return { blob, name: opReportFilename(report) };

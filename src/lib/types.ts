@@ -139,6 +139,10 @@ export interface OpReport {
   item_count: number;
   /** Populated only by getOpReportById (detail view). */
   sections?: OpReportSection[];
+  /** Laporan dari pesan WhatsApp (alur Laporan Oto). data null = diisi manual. Detail only. */
+  teks?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  data?: any;
 }
 
 export interface MonthlyPoint {
