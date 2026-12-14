@@ -66,6 +66,8 @@ export async function createOpReport(
       title: data.title,
       notes: data.notes,
       status: data.status,
+      teks: data.teks,
+      data: data.data,
     })
     .select("id")
     .single();
@@ -102,6 +104,8 @@ export async function updateOpReport(
       title: data.title,
       notes: data.notes,
       status: data.status,
+      teks: data.teks,
+      data: data.data,
     })
     .eq("id", id);
   if (updErr) return { ok: false, error: updErr.message };

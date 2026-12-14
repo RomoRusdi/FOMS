@@ -73,6 +73,7 @@ token semantik shadcn (`--primary` = navy `#14294a`, `--border` = `#e5e9f0`, dst
 
 ## Logika kunci
 
+- **Laporan dari WhatsApp** (alur & Excel dari app Laporan Oto) — [src/components/laporan/oto/](src/components/laporan/oto/), [src/lib/wa/](src/lib/wa/): Buat Laporan Biaya = tempel pesan → periksa per bagian berwarna → Download Excel format Laporan Oto. Pesan asli + data per bagian disimpan di `op_reports.teks/data` (migrasi `0008`); seksi/item tetap ditulis untuk daftar & total. Laporan lama (tanpa `data`) tetap dibuka di editor lama. Tombol AI muncul bila env `GEMINI_KEY` diisi. Uji: `npm run uji:wa`.
 - **Terbilang** — [src/lib/terbilang.ts](src/lib/terbilang.ts): `2500000 → "Dua Juta Lima Ratus Ribu Rupiah"` (Title Case + "Rupiah").
 - **Nomor kwitansi** — [src/lib/receipt-number.ts](src/lib/receipt-number.ts): pola configurable `{seq3}/{roman}/{yy}` → `009/VII/26` (bisa `FAZ/{seq3}/{yyyy}` via `NEXT_PUBLIC_RECEIPT_PATTERN`).
 - **Preview live** — form controlled (React state); tiap perubahan langsung merefleksi ke `KwitansiPaper`.
